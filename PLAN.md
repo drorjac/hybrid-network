@@ -79,10 +79,10 @@ Real data (download scripts only, nothing large in the repository):
 
 | task | source | license | size |
 |---|---|---|---|
-| `cml_openmesh` | OpenMesh NYC links (Zenodo 10.5281/zenodo.15287692), built with `examples/cml_icassp` | CC BY 4.0 | 15 MB derived |
-| `cml_openmrg` | OpenMRG Gothenburg (Andersson et al. 2022) | CC BY 4.0 | 73 MB derived |
+| `cml_openmesh` | OpenMesh NYC links (Zenodo 10.5281/zenodo.15287692), built with `examples/cml_icassp` | CC BY 4.0 | 14 MB archive, 15 MB derived |
+| `cml_openmrg` | OpenMRG Gothenburg (Andersson et al. 2022, Zenodo 10.5281/zenodo.6673750) | CC BY-SA 4.0 | 73 MB derived |
 | `nasa_battery` | NASA PCoE Li-ion aging, cells B0005-7, B0018 | US public domain | 56 MB |
-| `solar_surfrad` | NOAA SURFRAD Boulder 1-min irradiance, 2019-2020 | US public domain | about 200 MB |
+| `solar_surfrad` | NOAA SURFRAD Boulder 1-min irradiance, 2019-2020 | US public domain | 246 MB |
 
 ## Evaluation
 

@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below. For the gated hybrid on microwave links, cite the paper in `preferred-citation`."
+title: "gatedphys: hybrid physics + ML models and a benchmark"
+authors:
+  - family-names: Jacoby
+    given-names: Dror
+version: 0.2.0
+license: MIT
+repository-code: "https://github.com/drorjac/hybrid-network"
+keywords:
+  - physics-informed machine learning
+  - hybrid modelling
+  - PINN
+  - benchmark
+preferred-citation:
+  type: conference-paper
+  title: "Rainfall retrieval from wireless links via hybrid learning with dynamic gating approach"
+  authors:
+    - family-names: Jacoby
+      given-names: Dror
+    - family-names: Ostrometzky
+      given-names: Jonatan
+    - family-names: Zussman
+      given-names: Gil
+    - family-names: Messer
+      given-names: Hagit
+  collection-title: "IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)"
+  year: 2026

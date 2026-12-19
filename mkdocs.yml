@@ -1,0 +1,36 @@
+site_name: gatedphys
+site_description: Hybrid physics + ML models and a benchmark for them
+repo_url: https://github.com/drorjac/hybrid-network
+theme:
+  name: material
+  features: [navigation.sections, content.code.copy]
+nav:
+  - Home: index.md
+  - Concepts: concepts.md
+  - Tasks and data: tasks.md
+  - "Tutorial: bring your own physics": tutorial.md
+  - Running the benchmark: benchmark.md
+  - Results: results.md
+  - Failure analysis: analysis.md
+  - API reference: api.md
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [src]
+          options:
+            show_source: false
+            docstring_style: google
+            merge_init_into_class: true
+markdown_extensions:
+  - admonition
+  - tables
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - pymdownx.arithmatex:
+      generic: true
+extra_javascript:
+  - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
+exclude_docs: |
+  notes/

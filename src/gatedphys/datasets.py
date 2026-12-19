@@ -9,9 +9,9 @@ study in `examples/cml_icassp` and read from `$CML_DATA_ROOT` (default
 | name | source | license | size |
 |---|---|---|---|
 | nasa_battery | NASA Ames PCoE Li-ion battery aging, cells B0005, B0006, B0007, B0018 | US government work, public domain | 56 MB |
-| surfrad | NOAA GML SURFRAD, Table Mountain (Boulder, CO), 1-min, 2019-2020 | US government work, public domain | about 210 MB |
-| cml_openmesh | OpenMesh NYC commercial microwave links, Zenodo 10.5281/zenodo.15287692 | see the Zenodo record | 15 MB derived |
-| cml_openmrg | OpenMRG Gothenburg links, Zenodo 10.5281/zenodo.6673750 | see the Zenodo record | 73 MB derived |
+| surfrad | NOAA GML SURFRAD, Table Mountain (Boulder, CO), 1-min, 2019-2020 | US government work, public domain | 246 MB (731 daily files) |
+| cml_openmesh | OpenMesh NYC commercial microwave links v1, Zenodo 10.5281/zenodo.15287692, gauges from the OpenMesh reader (drorjac/OpenMesh) | CC BY 4.0 | 14 MB archive, 15 MB derived |
+| cml_openmrg | OpenMRG Gothenburg links and city gauges, Zenodo 10.5281/zenodo.6673750 | CC BY-SA 4.0 | 73 MB derived |
 """
 
 from __future__ import annotations
@@ -71,7 +71,7 @@ SOURCES = {
         "surfrad",
         "NOAA GML SURFRAD Table Mountain (Boulder, CO) 1-min radiation and meteorology, 2019-2020.",
         "US government work, public domain",
-        "about 210 MB (731 daily files)",
+        "246 MB (731 daily files)",
         tuple(
             f"https://gml.noaa.gov/aftp/data/radiation/surfrad/Boulder_CO/{y}/tbl{y % 100:02d}{d:03d}.dat"
             for y in (2019, 2020)
