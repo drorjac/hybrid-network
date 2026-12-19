@@ -1,4 +1,4 @@
-# hybrid-network: development tasks.
+# The CML study (ICASSP 2026 setup): run from examples/cml_icassp.
 #
 # PYTHON is the interpreter of the environment the package is installed in
 # (`pip install -e '.[dev]'`). Override it if needed:
@@ -6,7 +6,7 @@
 PYTHON ?= python
 export OMP_NUM_THREADS ?= 1
 export VECLIB_MAXIMUM_THREADS ?= 1
-export PYTHONPATH := src
+export PYTHONPATH := .
 
 .PHONY: help test lint format typecheck build run quick doc diagrams
 

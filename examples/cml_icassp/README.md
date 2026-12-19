@@ -1,5 +1,12 @@
 # Hybrid network with dynamic gating: rain from commercial microwave links
 
+This folder holds the original CML study behind the ICASSP 2026 paper, moved
+here unchanged when the repository became the `gatedphys` library. Run it
+from this folder: `make test`, `make quick`, `make run` (with
+`PYTHON=../../.venv/bin/python`). The library's own CML tasks are
+`cml_openmesh` and `cml_openmrg` in `gatedphys.tasks`; they read the datasets
+this study builds.
+
 Rain attenuates the signal of a commercial microwave link. This project
 turns that attenuation into a rain rate in three ways and compares them on
 four public link archives and on simulated links:

@@ -29,12 +29,9 @@ _PACKAGE_DIR = Path(__file__).resolve().parent
 
 
 def project_root() -> Path:
-    """The folder containing pyproject.toml, or the working directory."""
-    # <root>/src/hybrid_network/config.py -> <root>
-    candidate = _PACKAGE_DIR.parent.parent
-    if (candidate / "pyproject.toml").is_file():
-        return candidate
-    return Path.cwd()
+    """The study folder, examples/cml_icassp, which holds results/ and docs/."""
+    # <root>/hybrid_network/config.py -> <root>
+    return _PACKAGE_DIR.parent
 
 
 def _path_from_env(var: str, default: Path) -> Path:
