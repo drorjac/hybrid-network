@@ -103,7 +103,7 @@ gatedphys bench --config configs/benchmark.yaml   # 1,440 fits; about 1 h on 7 c
 gatedphys report                                  # docs/results.md, docs/figures/
 ```
 
-The raw results are in `results/benchmark/` (`runs.csv`, `regimes.csv`, `leaderboard.csv`). `configs/quick.yaml` runs four simulated tasks in a few minutes. Docs: `mkdocs serve`.
+The raw results are in `results/benchmark/` (`runs.csv`, `regimes.csv`, `leaderboard.csv`). `configs/quick.yaml` runs four simulated tasks in about 9 minutes on 7 cores. Docs: `mkdocs serve`.
 
 ## Background and citation
 
