@@ -1,0 +1,5 @@
+# A few minutes on a laptop: simulated tasks, three seeds, no curves.
+out: results/quick
+seeds: [0, 1, 2]
+suites: [main, pinn, gate]
+tasks: [pendulum, heat, heat_exact, oscillator_inverse]

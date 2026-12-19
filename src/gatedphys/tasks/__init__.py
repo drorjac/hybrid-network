@@ -3,7 +3,17 @@
 Importing this package registers every built-in task.
 """
 
-from . import battery_sim, heat, lotka_volterra, oscillator, pendulum, rain_sensor  # noqa: F401
+from . import (  # noqa: F401
+    battery_sim,
+    cml,
+    heat,
+    lotka_volterra,
+    nasa_battery,
+    oscillator,
+    pendulum,
+    rain_sensor,
+    solar,
+)
 from .base import Task, get, names, register
 
 __all__ = ["Task", "get", "names", "register"]

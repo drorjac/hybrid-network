@@ -54,9 +54,11 @@ class FitResult:
     history: list[float] = field(default_factory=list)
 
 
-def build_model(family: str, task: Task, cfg: ModelConfig | None = None) -> HybridModel:
-    """A model of `family` for `task`, with a fresh physics prior."""
+def build_model(family: str, task: Task, cfg: ModelConfig | None = None, seed: int = 0) -> HybridModel:
+    """A model of `family` for `task`, with a fresh physics prior. The
+    initial weights are drawn with `seed`."""
     data = task.load()
+    seed_everything(seed)
     return make_model(family, task.physics(), data.x.shape[1], data.y.shape[1], cfg)
 
 
