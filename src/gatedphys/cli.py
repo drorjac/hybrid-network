@@ -90,7 +90,7 @@ def main(argv: list[str] | None = None) -> None:
     b.set_defaults(fn=_cmd_bench)
     r = sub.add_parser("report", help="tables, figures and the results page")
     r.add_argument("--out", default="results/benchmark")
-    r.add_argument("--figures", default="figures")
+    r.add_argument("--figures", default="docs/figures")
     r.add_argument("--doc", default="docs/results.md")
     r.set_defaults(fn=_cmd_report)
     args = p.parse_args(argv)

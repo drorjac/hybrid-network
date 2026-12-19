@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import matplotlib
@@ -189,17 +190,25 @@ def fig_task(task, tab, reg, runs, out: Path, path: Path) -> None:
         res = _gate_series(task, z, split)
         if res is not None:
             s, g = res
-            ax.plot(g["time"], g["y"], "k.", ms=3, label="truth")
-            ax.plot(g["time"], g["phys"], color=COLORS["physics"], lw=1, label="physics branch")
-            ax.plot(g["time"], g["nn"], color=COLORS["nn"], lw=1, label="NN branch")
-            ax.plot(g["time"], g["yhat"], color=COLORS["gated"], lw=1.4, label="gated")
-            lo, hi = np.nanpercentile(g["y"], [1, 99])
-            ax.set_ylim(lo - 0.3 * (hi - lo + 1e-9), hi + 0.3 * (hi - lo + 1e-9))
+            for col, lab, c in (
+                ("phys", "physics branch", "physics"),
+                ("nn", "NN branch", "nn"),
+                ("yhat", "gated", "gated"),
+            ):
+                ax.plot(
+                    g["time"],
+                    (g[col] - g["y"]).abs() + 1e-6,
+                    color=COLORS[c],
+                    lw=1.4 if c == "gated" else 0.9,
+                    label=lab,
+                )
+            ax.set_yscale("log")
+            ax.set_ylabel("absolute error")
             ax2 = ax.twinx()
             ax2.fill_between(g["time"], 0, g["gate"], color=COLORS["gated"], alpha=0.15, step="mid")
             ax2.set_ylim(0, 1)
             ax2.set_ylabel("gate (weight on physics)")
-            ax.set_title(f"gate over time, {split} series {s} (first output)")
+            ax.set_title(f"error of each branch and the gate, {split} series {s}")
             ax.set_xlabel("time")
             ax.legend(fontsize=7, loc="upper left")
             shown = True
@@ -334,7 +343,10 @@ def write_report(out: Path, figures: Path, doc: Path) -> dict:
         fig_task(tasks.get(n), tab, reg, runs, out, figures / "tasks" / f"{n}.png")
 
     bp = best_pinn(runs)
-    rel = lambda p: Path("..") / p if not p.is_absolute() else p  # noqa: E731
+
+    def rel(p: Path) -> str:
+        return os.path.relpath(p, doc.parent)
+
     parts = [
         "# Benchmark results",
         "",

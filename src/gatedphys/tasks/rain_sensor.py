@@ -13,9 +13,10 @@ Prior: invert the law minute by minute and average over the target bin,
 R_hat = mean_t (max(x_t, 0) / (k L))^(1 / alpha).
 
 Input: 15 one-minute values of excess attenuation, then f, L, k, alpha.
-Target: mean rain over the last 5 min. The prior holds in heavy rain
-(R >= 2 mm/h) and fails in light rain and dry spells, where the wet antenna
-and the noise dominate. The OOD split holds links at 50-80 GHz; training
+Target: mean rain over the last 5 min. The prior holds where rain
+attenuation exceeds three times the wet-antenna loss plus 0.3 dB, and fails
+in dry spells and where the wet antenna dominates (light rain, and links
+with small k L, i.e. low frequency or short paths). The OOD split holds links at 50-80 GHz; training
 links run at 15-40 GHz.
 """
 
@@ -64,7 +65,9 @@ class RainSensor(Task):
     name = "rain_sensor"
     summary = "Rain from simulated microwave links: an ITU power law with wet antennas, drift and noise."
     prior = "Inverse ITU-R P.838-3 power law, minute by minute."
-    breaks = "Light rain and dry spells (R < 2 mm/h), where the wet antenna and noise dominate."
+    breaks = (
+        "Dry spells, and rain whose attenuation is less than three times the wet-antenna loss plus 0.3 dB."
+    )
     ood = "Links at 50-80 GHz (training: 15-40 GHz)."
 
     n_links_id, n_links_ood, days = 40, 15, 14
@@ -96,13 +99,29 @@ class RainSensor(Task):
             tgt = np.lib.stride_tricks.sliding_window_view(R, BIN)[ends - BIN].mean(1)
             # keep every wet bin and a fifth of the dry ones
             keep = (tgt > 0) | (rng.random(len(tgt)) < 0.2)
+            # what the prior models (rain) against what it does not (wet
+            # antenna), over the target bin; no random draws, so the data
+            # are the same with or without these labels
+            a_rain = np.lib.stride_tricks.sliding_window_view(k * R**a * L, BIN)[ends - BIN].mean(1)
+            a_wet = np.lib.stride_tricks.sliding_window_view(wa, BIN)[ends - BIN].mean(1)
             win, tgt, ends = win[keep], tgt[keep], ends[keep]
+            a_rain, a_wet = a_rain[keep], a_wet[keep]
             feats = np.tile([f, L, k, a], (len(tgt), 1))
             X.append(np.hstack([win, feats]))
             Y.append(tgt)
             day = ends // 1440
             meta_rows.append(
-                pd.DataFrame({"link": li, "day": day, "time": ends / 60.0, "ood": ood, "r": tgt})
+                pd.DataFrame(
+                    {
+                        "link": li,
+                        "day": day,
+                        "time": ends / 60.0,
+                        "ood": ood,
+                        "r": tgt,
+                        "a_rain": a_rain,
+                        "a_wet": a_wet,
+                    }
+                )
             )
         x = np.vstack(X)
         y = np.concatenate(Y)
@@ -110,16 +129,16 @@ class RainSensor(Task):
         meta["unit"] = meta["link"] * 100 + meta["day"]
         meta["series"] = meta["link"]
         meta["regime"] = np.select(
-            [meta["r"] >= 2.0, meta["r"] > 0],
-            ["prior holds (heavy rain)", "prior breaks (light rain)"],
-            "prior breaks (dry)",
+            [meta["r"] == 0, meta["a_rain"] > 3 * (meta["a_wet"] + 0.3)],
+            ["prior breaks (dry)", "prior holds (rain dominates)"],
+            "prior breaks (wet antenna dominates)",
         )
         idx_id = np.flatnonzero(~meta["ood"].to_numpy())
         sp = split_by_unit(meta["unit"].to_numpy()[idx_id], seed=0)
         splits = {k_: idx_id[v] for k_, v in sp.items()}
         splits["ood"] = np.flatnonzero(meta["ood"].to_numpy())
         names = [f"att_t-{WIN - 1 - i}" for i in range(WIN)] + ["freq_ghz", "length_km", "k", "alpha"]
-        return TaskData(x, y, splits, meta.drop(columns=["r", "ood"]), names, ["rain_mmh"])
+        return TaskData(x, y, splits, meta.drop(columns=["r", "ood", "a_rain", "a_wet"]), names, ["rain_mmh"])
 
     def physics(self) -> Physics:
         return CallablePhysics(_prior)

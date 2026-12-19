@@ -15,3 +15,5 @@ results/runs/
 results/quick/
 site/
 .ipynb_checkpoints/
+results/benchmark/preds/
+results/benchmark/errors.csv
