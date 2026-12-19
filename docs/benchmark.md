@@ -23,7 +23,7 @@ The `curves` suite uses the PINN weight chosen on validation by the `pinn`
 suite, so run `pinn` first. Results are appended to
 `results/benchmark/runs.csv` (one row per fit and split) and
 `regimes.csv`; a rerun skips finished jobs. `configs/quick.yaml` runs four
-simulated tasks in a few minutes.
+simulated tasks in about 9 minutes on 7 cores.
 
 Training: Adam, learning rate 3e-3, batch 256, 50 steps an epoch, at most
 200 epochs, early stopping after 25 epochs without a lower validation MSE,
