@@ -1,0 +1,14 @@
+# V2 confirmatory run (protocol Sections 2 to 4, amendment 1): the twelve
+# simulated tasks regenerated with data seeds 1001-1005, model seed 0 (each
+# dataset's derived model seed, amendment A3). Run once, after the v2-freeze tag.
+# The PINN weight comes from results/benchmark, or from the development run
+# for the new tasks.
+# `gatedphys bench --config configs/v2_confirm.yaml`
+out: results/v2_confirm
+seeds: [0]
+data_seeds: [1001, 1002, 1003, 1004, 1005]
+suites: [v2confirm]
+tasks: [battery_sim, heat, heat_inverse, heat_exact, lotka_volterra, oscillator_inverse, pendulum,
+        rain_sensor, pendulum_drag, pendulum_drag_inverse, real_gas, pendulum_magnet]
+pinn_from: [results/benchmark, results/v2_dev]
+workers: 7

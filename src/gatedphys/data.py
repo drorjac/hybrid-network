@@ -74,9 +74,12 @@ class TaskData:
 
 
 def split_by_unit(
-    units: np.ndarray, frac: tuple[float, float, float] = (0.7, 0.15, 0.15), seed: int = 0
+    units: np.ndarray,
+    frac: tuple[float, float, float] = (0.7, 0.15, 0.15),
+    seed: int | np.random.SeedSequence | np.random.Generator = 0,
 ) -> dict[str, np.ndarray]:
-    """Train, val and test index arrays, whole units to one split."""
+    """Train, val and test index arrays, whole units to one split. `seed`
+    is anything `np.random.default_rng` accepts."""
     uniq = np.unique(units)
     rng = np.random.default_rng(seed)
     perm = rng.permutation(uniq)

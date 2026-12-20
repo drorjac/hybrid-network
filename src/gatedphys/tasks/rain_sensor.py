@@ -27,7 +27,9 @@ import pandas as pd
 import torch
 
 from ..data import TaskData, split_by_unit
-from ..physics import CallablePhysics, Physics
+from ..physics import CallablePhysics, PhysicalParameter, Physics
+from ..symbolic import Library
+from ._links import link_library, make_inverse_law
 from .base import Predictor, Task, register
 from .itu import k_alpha
 
@@ -60,6 +62,17 @@ def _prior(x: torch.Tensor, p: dict[str, torch.Tensor]) -> torch.Tensor:
     return r.mean(dim=1, keepdim=True)
 
 
+_LAW = make_inverse_law(slice(WIN - BIN, WIN), WIN, dead_zone=False)
+
+
+def _wet_antenna(x: torch.Tensor, p: dict[str, torch.Tensor]) -> torch.Tensor:
+    return _LAW(x, p, wet=True)
+
+
+def _linear(x: torch.Tensor, p: dict[str, torch.Tensor]) -> torch.Tensor:
+    return _LAW(x, p, linear=True)
+
+
 @register
 class RainSensor(Task):
     name = "rain_sensor"
@@ -73,7 +86,7 @@ class RainSensor(Task):
     n_links_id, n_links_ood, days = 40, 15, 14
 
     def build(self) -> TaskData:
-        rng = np.random.default_rng(0)
+        rng = self.rng()
         n_min = self.days * 1440
         X, Y, meta_rows = [], [], []
         for li in range(self.n_links_id + self.n_links_ood):
@@ -134,7 +147,7 @@ class RainSensor(Task):
             "prior breaks (wet antenna dominates)",
         )
         idx_id = np.flatnonzero(~meta["ood"].to_numpy())
-        sp = split_by_unit(meta["unit"].to_numpy()[idx_id], seed=0)
+        sp = split_by_unit(meta["unit"].to_numpy()[idx_id], seed=self.split_seed)
         splits = {k_: idx_id[v] for k_, v in sp.items()}
         splits["ood"] = np.flatnonzero(meta["ood"].to_numpy())
         names = [f"att_t-{WIN - 1 - i}" for i in range(WIN)] + ["freq_ghz", "length_km", "k", "alpha"]
@@ -142,6 +155,17 @@ class RainSensor(Task):
 
     def physics(self) -> Physics:
         return CallablePhysics(_prior)
+
+    def physics_branches(self) -> dict[str, Physics]:
+        aw = {"A_w": PhysicalParameter(0.5, learnable=True, positive=True)}
+        return {
+            "prior": self.physics(),
+            "wet_antenna": CallablePhysics(_wet_antenna, aw),
+            "linear": CallablePhysics(_linear),
+        }
+
+    def library(self) -> Library:
+        return link_library(slice(WIN - BIN, WIN), slice(0, WIN), WIN)
 
     def residual(self, fn: Predictor, x: torch.Tensor, physics: Physics) -> torch.Tensor:
         # rain is not negative, and where the link is clearly wet the law

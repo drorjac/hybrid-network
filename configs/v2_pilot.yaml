@@ -1,0 +1,8 @@
+# V2 pilot (DESIGN_V2 Section 10): symres, mixture, mixture:stack and residual,
+# model seed 0, on six tasks, 7 workers so memory is measured under concurrency.
+# `gatedphys bench --config configs/v2_pilot.yaml`
+out: results/v2_pilot
+seeds: [0]
+suites: [v2pilot]
+tasks: [lotka_volterra, oscillator_inverse, pendulum_magnet, real_gas, heat_exact, cml_openmrg]
+workers: 7

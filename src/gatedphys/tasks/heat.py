@@ -15,6 +15,7 @@ boundary and initial conditions, at points drawn over the whole domain
 
 from __future__ import annotations
 
+import functools
 from typing import ClassVar
 
 import numpy as np
@@ -23,6 +24,7 @@ import torch
 
 from ..data import TaskData, split_by_unit
 from ..physics import CallablePhysics, PhysicalParameter, Physics
+from ..symbolic import Feature, Library
 from .base import Predictor, Task, register
 
 D_TRUE, Q, T_ON, X_SRC, W_SRC = 0.1, 2.0, 0.3, 0.7, 0.05
@@ -66,6 +68,33 @@ def _prior(x: torch.Tensor, p: dict[str, torch.Tensor]) -> torch.Tensor:
     )
 
 
+def _one_mode(x: torch.Tensor, p: dict[str, torch.Tensor]) -> torch.Tensor:
+    return torch.exp(-p["D"] * np.pi**2 * x[:, 1]) * torch.sin(np.pi * x[:, 0])
+
+
+def _uniform_source(x: torch.Tensor, p: dict[str, torch.Tensor]) -> torch.Tensor:
+    pos, t = x[:, 0], x[:, 1]
+    D = p["D"]
+    out = _prior(x, p)
+    for n in (1, 3, 5, 7):
+        k = D * n**2 * np.pi**2
+        out = out + 4 * p["s"] / (D * n**3 * np.pi**3) * (1 - torch.exp(-k * t)) * torch.sin(n * np.pi * pos)
+    return out
+
+
+def _heat_mode(z: torch.Tensor, x: torch.Tensor, tau: float, p: dict, j: int) -> torch.Tensor:
+    dt = torch.relu(x[:, 1] - T_ON)
+    return torch.sin(j * np.pi * x[:, 0]) * (1 - torch.exp(-p["D"] * j**2 * np.pi**2 * dt))
+
+
+def heat_library() -> Library:
+    """g_j = sin(j pi x)(1 - exp(-D j^2 pi^2 (t - 0.3)_+)), j = 1..12: the
+    modes switched on with the heater (oracle switch-on time)."""
+
+    feats = [Feature(f"g{j}", functools.partial(_heat_mode, j=j)) for j in range(1, 13)]
+    return Library(feats, "output", [0], ["u"])
+
+
 @register
 class Heat(Task):
     name = "heat"
@@ -76,9 +105,11 @@ class Heat(Task):
 
     learn_D = False
     q_amp = Q
+    library_status = "oracle"
+    _truth: tuple[np.ndarray, np.ndarray, np.ndarray] | None = None
 
     def build(self) -> TaskData:
-        rng = np.random.default_rng(0)
+        rng = self.rng()
         xg, tg, U = solve_truth(self.q_amp)
         sensors = np.linspace(0.04, 0.96, 16)
         Us = np.stack([np.interp(sensors, xg, row) for row in U])  # (T, 16)
@@ -95,14 +126,41 @@ class Heat(Task):
             }
         )
         early = np.flatnonzero(tt.ravel() < T_SPLIT)
-        sp = split_by_unit(block[early], seed=0)
+        sp = split_by_unit(block[early], seed=self.split_seed)
         splits = {k: early[v] for k, v in sp.items()}
         splits["ood"] = np.flatnonzero(tt.ravel() >= T_SPLIT)
         return TaskData(x, y, splits, meta, ["x", "t"], ["u"])
 
+    def _d(self) -> PhysicalParameter:
+        return PhysicalParameter(0.05 if self.learn_D else D_TRUE, learnable=self.learn_D, positive=True)
+
     def physics(self) -> Physics:
-        d0 = 0.05 if self.learn_D else D_TRUE
-        return CallablePhysics(_prior, {"D": PhysicalParameter(d0, learnable=self.learn_D, positive=True)})
+        return CallablePhysics(_prior, {"D": self._d()})
+
+    def physics_branches(self) -> dict[str, Physics]:
+        return {
+            "prior": self.physics(),
+            "one_mode": CallablePhysics(_one_mode, {"D": self._d()}),
+            "uniform_source": CallablePhysics(
+                _uniform_source, {"D": self._d(), "s": PhysicalParameter(0.0, learnable=True)}
+            ),
+        }
+
+    def library(self) -> Library:
+        return heat_library()
+
+    def true_map(self, x: np.ndarray) -> np.ndarray:
+        """The noise-free solution at the sensor inputs (on the solver's time grid)."""
+        if self._truth is None:
+            self._truth = solve_truth(self.q_amp)
+        xg, tg, U = self._truth
+        x = np.asarray(x, float)
+        ti = np.clip(np.round(x[:, 1] / (tg[1] - tg[0])).astype(int), 0, len(tg) - 1)
+        out = np.empty(len(x))
+        for i in np.unique(ti):
+            sel = ti == i
+            out[sel] = np.interp(x[sel, 0], xg, U[i])
+        return out[:, None]
 
     def residual(self, fn: Predictor, x: torch.Tensor, physics: Physics) -> torch.Tensor:
         n = x.shape[0]

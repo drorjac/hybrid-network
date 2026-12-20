@@ -25,6 +25,7 @@ import torch
 from ..data import TaskData, split_by_unit
 from ..datasets import cache_dir, data_root
 from ..physics import CallablePhysics, PhysicalParameter, Physics
+from ..symbolic import Feature, Library
 from .base import Predictor, Task, register
 
 COLS = [
@@ -71,6 +72,14 @@ def load_surfrad(root: Path) -> pd.DataFrame:
 def _prior(x: torch.Tensor, p: dict[str, torch.Tensor]) -> torch.Tensor:
     c = x[:, 0].clamp_min(1e-3)
     return p["a"] * 1098 * c * torch.exp(-p["b"] / c)
+
+
+def _smart_persistence(x: torch.Tensor, p: dict[str, torch.Tensor]) -> torch.Tensor:
+    return x[:, 2] * _prior(x, p)
+
+
+def _kt_mean(x: torch.Tensor, p: dict[str, torch.Tensor]) -> torch.Tensor:
+    return x[:, 2:5].mean(1) * _prior(x, p)
 
 
 @register
@@ -144,6 +153,39 @@ class SolarSurfrad(Task):
                 "b": PhysicalParameter(0.057, learnable=True, positive=True),
             },
         )
+
+    @staticmethod
+    def _params() -> dict[str, PhysicalParameter]:
+        return {
+            "a": PhysicalParameter(1.0, learnable=True, positive=True),
+            "b": PhysicalParameter(0.057, learnable=True, positive=True),
+        }
+
+    def physics_branches(self) -> dict[str, Physics]:
+        return {
+            "prior": self.physics(),
+            "smart_persistence": CallablePhysics(_smart_persistence, self._params()),
+            "kt_mean": CallablePhysics(_kt_mean, self._params()),
+        }
+
+    def library(self) -> Library:
+        """P, P kt, P kt_15, P kt_30, cosz, cosz^2, kt, P rh/100, P temp/30."""
+
+        def P(p):
+            return p["_P"][:, 0]
+
+        feats = [
+            Feature("P", lambda z, x, t, p: P(p)),
+            Feature("P kt", lambda z, x, t, p: P(p) * x[:, 2]),
+            Feature("P kt_15", lambda z, x, t, p: P(p) * x[:, 3]),
+            Feature("P kt_30", lambda z, x, t, p: P(p) * x[:, 4]),
+            Feature("cosz", lambda z, x, t, p: x[:, 0]),
+            Feature("cosz^2", lambda z, x, t, p: x[:, 0] ** 2),
+            Feature("kt", lambda z, x, t, p: x[:, 2]),
+            Feature("P rh/100", lambda z, x, t, p: P(p) * x[:, 6] / 100),
+            Feature("P temp/30", lambda z, x, t, p: P(p) * x[:, 5] / 30),
+        ]
+        return Library(feats, "output", [0], ["ghi_next_hour"])
 
     def residual(self, fn: Predictor, x: torch.Tensor, physics: Physics) -> torch.Tensor:
         # irradiance is not negative and rarely exceeds 1.3 x clear sky

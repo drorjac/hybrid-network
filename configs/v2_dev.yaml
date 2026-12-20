@@ -1,0 +1,9 @@
+# V2 development run (protocol Section 9, DESIGN_V2 8.3): suites D1 to D4 on
+# data seed 0. Development evidence only.
+# `gatedphys bench --config configs/v2_dev.yaml`
+out: results/v2_dev
+seeds: [0, 1, 2]
+curve_seeds: [0, 1]
+suites: [v2dev, v2base, v2abl, v2curves]
+tasks: all
+workers: 7

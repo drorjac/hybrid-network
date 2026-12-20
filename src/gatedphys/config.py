@@ -8,6 +8,10 @@ Example (`configs/benchmark.yaml`)::
     suites: [main, pinn, gate, curves]
     tasks: all            # or a list of names; tasks without data are skipped
     workers: 7
+
+V2 configs add `data_seeds` (crossed with `seeds` in the "v2confirm"
+suite only) and `pinn_from` (folders whose validation runs fix the PINN
+weight of "v2confirm").
 """
 
 from __future__ import annotations
@@ -26,6 +30,8 @@ class BenchConfig:
     suites: list[str] = field(default_factory=lambda: ["main", "pinn", "gate", "curves"])
     tasks: list[str] | str = "all"
     workers: int | None = None
+    data_seeds: list[int] = field(default_factory=lambda: [0])
+    pinn_from: list[str] = field(default_factory=list)
 
     @classmethod
     def from_yaml(cls, path: str | Path) -> BenchConfig:

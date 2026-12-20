@@ -6,15 +6,21 @@ Loss, in standardised target units (target minus mean, over its sd):
       + aux_weight * [MSE(P, y) + MSE(f, y)]          gated family only
       + physics_weight * mean(residual(x_c) / sd_y)^2 when the task has one
 
+      + model.extra_loss(...)                         symres projection penalty
+
 Adam on minibatches drawn with replacement, `steps_per_epoch` steps an
 epoch, early stopping on the validation MSE; the best weights are kept.
+`symres` and `mixture` run stage A in `model.prefit` and stop on half of
+the validation units; `model.postfit` fits their shrinkage.
 """
 
 from __future__ import annotations
 
 import copy
+import json
 import time
 from dataclasses import dataclass, field
+from typing import Any
 
 import numpy as np
 import torch
@@ -52,6 +58,8 @@ class FitResult:
     epochs: int
     seconds: float
     history: list[float] = field(default_factory=list)
+    extras: dict = field(default_factory=dict)
+    timings: dict[str, float] = field(default_factory=dict)
 
 
 def build_model(family: str, task: Task, cfg: ModelConfig | None = None, seed: int = 0) -> HybridModel:
@@ -59,6 +67,21 @@ def build_model(family: str, task: Task, cfg: ModelConfig | None = None, seed: i
     initial weights are drawn with `seed`."""
     data = task.load()
     seed_everything(seed)
+    if family in ("symres", "mixture"):
+        from .symbolic import default_library
+
+        lib = task.library()
+        if lib is None:
+            lib = default_library(task)
+        return make_model(
+            family,
+            task.physics(),
+            data.x.shape[1],
+            data.y.shape[1],
+            cfg,
+            branches=task.physics_branches(),
+            library=lib,
+        )
     return make_model(family, task.physics(), data.x.shape[1], data.y.shape[1], cfg)
 
 
@@ -66,7 +89,7 @@ def _mse(a: torch.Tensor, b: torch.Tensor, sd: torch.Tensor) -> torch.Tensor:
     return (((a - b) / sd) ** 2).mean()
 
 
-def _loss(model: HybridModel, task: Task, x, y, xc) -> torch.Tensor:
+def _loss(model: HybridModel, task: Task, x, y, xc, idx: np.ndarray | None = None) -> torch.Tensor:
     out = model(x)
     sd = model.y_sd
     loss = _mse(out.y, y, sd)
@@ -80,6 +103,8 @@ def _loss(model: HybridModel, task: Task, x, y, xc) -> torch.Tensor:
         r = task.residual(model.predict, xc, model.physics)
         if r is not None:
             loss = loss + w * ((r / sd) ** 2).mean()
+    if idx is not None:
+        loss = loss + model.extra_loss(x, out, idx)
     return loss
 
 
@@ -103,9 +128,15 @@ def evaluate(model: HybridModel, data: TaskData) -> tuple[dict, dict]:
             continue
         x, y, _ = data.part(split)
         p = predict_split(model, x)
-        m = regression_metrics(p["y"], y, data.y_scale)
+        m: dict[str, Any] = regression_metrics(p["y"], y, data.y_scale)
         if "gate" in p:
             m["gate_mean"] = float(p["gate"].mean())
+        if "support" in p:
+            m["support_mean"] = float(p["support"].mean())
+        if "weights" in p:
+            names = getattr(model, "branch_names", None) or [str(i) for i in range(p["weights"].shape[1])]
+            w = p["weights"].mean(0)
+            m["branch_weights"] = json.dumps({n: float(v) for n, v in zip(names, w, strict=False)})
         metrics[split] = m
         preds[split] = p
     return metrics, preds
@@ -122,12 +153,15 @@ def fit(
     if cfg.train_fraction < 1.0:
         data = data.with_train_fraction(cfg.train_fraction, cfg.seed)
     xtr, ytr, _ = data.part("train")
-    xva, yva, _ = data.part("val")
-    Xtr, Ytr, Xva, Yva = map(as_tensor, (xtr, ytr, xva, yva))
+    Xtr, Ytr = as_tensor(xtr), as_tensor(ytr)
     model.set_scales(Xtr, Ytr)
+    t0 = time.perf_counter()
+    data_fit = model.prefit(task, data, cfg) or data
+    t_a = time.perf_counter() - t0
+    xva, yva, _ = data_fit.part("val")
+    Xva, Yva = as_tensor(xva), as_tensor(yva)
 
     params = [p for p in model.parameters() if p.requires_grad]
-    t0 = time.perf_counter()
     history: list[float] = []
     epochs = 0
     if params:
@@ -144,13 +178,14 @@ def fit(
                 xc = None
                 if use_res:
                     xc = as_tensor(task.collocation(data, model.cfg.n_colloc, rng)).requires_grad_(True)
-                loss = _loss(model, task, Xtr[idx], Ytr[idx], xc)
+                with model.rows("train", idx):
+                    loss = _loss(model, task, Xtr[idx], Ytr[idx], xc, idx)
                 opt.zero_grad()
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(params, cfg.grad_clip)
                 opt.step()
             model.eval()
-            with torch.no_grad():
+            with torch.no_grad(), model.rows("val"):
                 v = float(_mse(model.predict(Xva), Yva, model.y_sd))
             history.append(v)
             epochs = epoch + 1
@@ -162,8 +197,11 @@ def fit(
                     break
         if best_state is not None:
             model.load_state_dict(best_state)
+    model.postfit(task, data)
     seconds = time.perf_counter() - t0
+    t1 = time.perf_counter()
     metrics, preds = evaluate(model, data)
+    timings = {"stage_a": t_a, "stage_b": seconds - t_a, "evaluate": time.perf_counter() - t1}
     log.info(
         "%s %s seed=%d epochs=%d test nrmse=%.4f",
         task.name,
@@ -172,4 +210,14 @@ def fit(
         epochs,
         metrics["test"]["nrmse"],
     )
-    return FitResult(model, metrics, preds, model.physics.physical_parameters(), epochs, seconds, history)
+    return FitResult(
+        model,
+        metrics,
+        preds,
+        model.physical_parameters(),
+        epochs,
+        seconds,
+        history,
+        extras=model.summary(),
+        timings=timings,
+    )

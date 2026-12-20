@@ -104,6 +104,23 @@ class CallablePhysics(Physics):
 RHS = Callable[[Tensor, Tensor, float, dict[str, Tensor]], Tensor]
 
 
+def rk4_integrate(
+    rhs: RHS, x: Tensor, state_cols: Sequence[int], dt: float, substeps: int, p: dict[str, Tensor]
+) -> Tensor:
+    """The state `x[:, state_cols]` after `dt`, by `substeps` classical RK4
+    steps of `rhs` with parameters `p`."""
+    s = x[:, state_cols]
+    h = dt / substeps
+    for i in range(substeps):
+        t = i * h
+        k1 = rhs(s, x, t, p)
+        k2 = rhs(s + 0.5 * h * k1, x, t + 0.5 * h, p)
+        k3 = rhs(s + 0.5 * h * k2, x, t + 0.5 * h, p)
+        k4 = rhs(s + h * k3, x, t + h, p)
+        s = s + (h / 6.0) * (k1 + 2 * k2 + 2 * k3 + k4)
+    return s
+
+
 class ODEPhysics(Physics):
     """One step of a known ODE: the state `x[:, state_cols]` at the start, the
     state after `dt` as the prediction. Other columns of `x` (forcing, phase,
@@ -128,17 +145,7 @@ class ODEPhysics(Physics):
         return self.rhs(s, x, tau, self.params())
 
     def forward(self, x: Tensor) -> Tensor:
-        s = x[:, self.state_cols]
-        h = self.dt / self.substeps
-        p = self.params()
-        for i in range(self.substeps):
-            t = i * h
-            k1 = self.rhs(s, x, t, p)
-            k2 = self.rhs(s + 0.5 * h * k1, x, t + 0.5 * h, p)
-            k3 = self.rhs(s + 0.5 * h * k2, x, t + 0.5 * h, p)
-            k4 = self.rhs(s + h * k3, x, t + h, p)
-            s = s + (h / 6.0) * (k1 + 2 * k2 + 2 * k3 + k4)
-        return s
+        return rk4_integrate(self.rhs, x, self.state_cols, self.dt, self.substeps, self.params())
 
     def step_residual(self, y: Tensor, x: Tensor) -> Tensor:
         """Residual of the trapezoid rule for a candidate end state `y`:

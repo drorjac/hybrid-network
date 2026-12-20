@@ -33,7 +33,9 @@ import torch
 
 from ..data import TaskData, split_by_unit
 from ..datasets import cache_dir, cml_root
-from ..physics import CallablePhysics, Physics
+from ..physics import CallablePhysics, PhysicalParameter, Physics
+from ..symbolic import Library
+from ._links import link_library, make_inverse_law
 from .base import Predictor, Task, register
 from .itu import k_alpha
 
@@ -164,6 +166,22 @@ class CMLTask(Task):
             return r.mean(1, keepdim=True)
 
         return CallablePhysics(power_law)
+
+    def physics_branches(self) -> dict[str, Physics]:
+        if not hasattr(self, "m"):
+            self.load()
+        law = make_inverse_law(slice(HISTORY - self.m, HISTORY), HISTORY, dead_zone=True)
+        aw = {"A_w": PhysicalParameter(0.5, learnable=True, positive=True)}
+        return {
+            "prior": self.physics(),
+            "wet_antenna": CallablePhysics(lambda x, p: law(x, p, wet=True), aw),
+            "linear": CallablePhysics(lambda x, p: law(x, p, linear=True)),
+        }
+
+    def library(self) -> Library:
+        if not hasattr(self, "m"):
+            self.load()
+        return link_library(slice(HISTORY - self.m, HISTORY), slice(0, HISTORY), HISTORY)
 
     def residual(self, fn: Predictor, x: torch.Tensor, physics: Physics) -> torch.Tensor:
         # rain is not negative

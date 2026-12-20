@@ -12,6 +12,7 @@ from . import (  # noqa: F401
     oscillator,
     pendulum,
     rain_sensor,
+    real_gas,
     solar,
 )
 from .base import Task, get, names, register

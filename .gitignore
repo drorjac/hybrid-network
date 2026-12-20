@@ -17,3 +17,5 @@ site/
 .ipynb_checkpoints/
 results/benchmark/preds/
 results/benchmark/errors.csv
+results/v2_*/preds/
+results/v2_*/errors.csv

@@ -21,7 +21,8 @@ import pandas as pd
 import torch
 
 from ..data import TaskData, split_by_unit
-from ..physics import ODEPhysics, PhysicalParameter
+from ..physics import ODEPhysics, PhysicalParameter, Physics
+from ..symbolic import Library, polynomial_features
 from ._ode import OneStepODETask, rk4_path
 from .base import register
 
@@ -35,6 +36,17 @@ def _prior_rhs(s, x, tau, p):
     return torch.stack([v, -2 * p["zeta"] * w * v - w**2 * q], dim=1)
 
 
+def _duffing_rhs(s, x, tau, p):
+    f = _prior_rhs(s, x, tau, p)
+    return torch.stack([f[:, 0], f[:, 1] - p["beta"] * s[:, 0] ** 3], dim=1)
+
+
+def _quadratic_rhs(s, x, tau, p):
+    f = _prior_rhs(s, x, tau, p)
+    q = s[:, 0]
+    return torch.stack([f[:, 0], f[:, 1] - p["beta2"] * q * q.abs()], dim=1)
+
+
 @register
 class OscillatorInverse(OneStepODETask):
     name = "oscillator_inverse"
@@ -43,11 +55,13 @@ class OscillatorInverse(OneStepODETask):
     breaks = "Large displacement (|x| > 0.4), where the cubic spring acts."
     ood = "Trajectories with initial amplitude 1.2-2 (training: 0.1-1.2)."
     true_parameters: ClassVar[dict[str, float]] = {"zeta": ZETA, "omega": W}
+    true_terms: ClassVar[dict[str, dict[str, float]]] = {"v": {"x^3": -BETA}}
+    library_status = "oracle"
 
     n_traj, t_end, noise = 150, 16.0, 0.005
 
     def build(self) -> TaskData:
-        rng = np.random.default_rng(0)
+        rng = self.rng()
         m = self.n_traj
         amp = rng.uniform(0.1, 2.0, m)
         ph = rng.uniform(0, 2 * np.pi, m)
@@ -74,14 +88,47 @@ class OscillatorInverse(OneStepODETask):
         )
         is_ood = amp[traj] > 1.2
         idx_id = np.flatnonzero(~is_ood)
-        sp = split_by_unit(traj[idx_id], seed=0)
+        sp = split_by_unit(traj[idx_id], seed=self.split_seed)
         splits = {k: idx_id[v] for k, v in sp.items()}
         splits["ood"] = np.flatnonzero(is_ood)
         return TaskData(x, y, splits, meta, ["x", "v"], ["x_next", "v_next"])
 
-    def physics(self) -> ODEPhysics:
-        params = {
+    @staticmethod
+    def _params() -> dict[str, PhysicalParameter]:
+        return {
             "zeta": PhysicalParameter(0.2, learnable=True, positive=True),
             "omega": PhysicalParameter(1.8, learnable=True, positive=True),
         }
-        return ODEPhysics(_prior_rhs, [0, 1], DT, params, substeps=10)
+
+    def physics(self) -> ODEPhysics:
+        return ODEPhysics(_prior_rhs, [0, 1], DT, self._params(), substeps=10)
+
+    def physics_branches(self) -> dict[str, Physics]:
+        duff = {**self._params(), "beta": PhysicalParameter(1.0, learnable=True, positive=True)}
+        quad = {**self._params(), "beta2": PhysicalParameter(1.0, learnable=True, positive=True)}
+        return {
+            "prior": self.physics(),
+            "duffing": ODEPhysics(_duffing_rhs, [0, 1], DT, duff, substeps=10),
+            "quadratic": ODEPhysics(_quadratic_rhs, [0, 1], DT, quad, substeps=10),
+        }
+
+    def library(self) -> Library:
+        """Degree-3 polynomial in (x, v) in the v equation."""
+        return Library(polynomial_features([0, 1], ["x", "v"], 3), "rhs", [1], ["v"])
+
+    def true_map(self, x: np.ndarray) -> np.ndarray:
+        """RK4 of the true field from each input state over dt, 40 substeps."""
+        s = np.asarray(x, float)[:, :2].copy()
+        h = DT / 40
+
+        def f(y):
+            q, v = y[:, 0], y[:, 1]
+            return np.stack([v, -2 * ZETA * W * v - W**2 * q - BETA * q**3], axis=1)
+
+        for _ in range(40):
+            k1 = f(s)
+            k2 = f(s + 0.5 * h * k1)
+            k3 = f(s + 0.5 * h * k2)
+            k4 = f(s + h * k3)
+            s = s + (h / 6) * (k1 + 2 * k2 + 2 * k3 + k4)
+        return s

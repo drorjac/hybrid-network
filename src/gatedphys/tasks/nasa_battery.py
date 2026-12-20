@@ -27,6 +27,7 @@ import torch
 from ..data import TaskData, split_by_unit
 from ..datasets import NASA_CELLS, cache_dir, data_root
 from ..physics import CallablePhysics, PhysicalParameter, Physics
+from ..symbolic import Feature, Library
 from .base import Predictor, Task, register
 
 H = 10
@@ -47,6 +48,14 @@ def read_cell(path) -> tuple[np.ndarray, np.ndarray]:
 
 def _prior(x: torch.Tensor, p: dict[str, torch.Tensor]) -> torch.Tensor:
     return x[:, 1] * torch.exp(-H * p["lam"])
+
+
+def _linear_fade(x: torch.Tensor, p: dict[str, torch.Tensor]) -> torch.Tensor:
+    return x[:, 1] - H * p["lam_l"]
+
+
+def _regeneration(x: torch.Tensor, p: dict[str, torch.Tensor]) -> torch.Tensor:
+    return x[:, 1] * torch.exp(-H * p["lam"]) + p["r"] * (1 - torch.exp(-x[:, 3] / 24))
 
 
 @register
@@ -96,6 +105,34 @@ class NasaBattery(Task):
 
     def physics(self) -> Physics:
         return CallablePhysics(_prior, {"lam": PhysicalParameter(0.002, learnable=True, positive=True)})
+
+    def physics_branches(self) -> dict[str, Physics]:
+        return {
+            "prior": self.physics(),
+            "linear_fade": CallablePhysics(
+                _linear_fade, {"lam_l": PhysicalParameter(0.002, learnable=True, positive=True)}
+            ),
+            "regeneration": CallablePhysics(
+                _regeneration,
+                {
+                    "lam": PhysicalParameter(0.002, learnable=True, positive=True),
+                    "r": PhysicalParameter(0.01, learnable=True),
+                },
+            ),
+        }
+
+    def library(self) -> Library:
+        """Q, Q rest/24, 1-exp(-rest/24), delta5, Q delta5, k/100, (k/100)^2."""
+        feats = [
+            Feature("Q", lambda z, x, t, p: x[:, 1]),
+            Feature("Q rest/24", lambda z, x, t, p: x[:, 1] * x[:, 3] / 24),
+            Feature("1-exp(-rest/24)", lambda z, x, t, p: 1 - torch.exp(-x[:, 3] / 24)),
+            Feature("delta5", lambda z, x, t, p: x[:, 2]),
+            Feature("Q delta5", lambda z, x, t, p: x[:, 1] * x[:, 2]),
+            Feature("k/100", lambda z, x, t, p: x[:, 0] / 100),
+            Feature("(k/100)^2", lambda z, x, t, p: (x[:, 0] / 100) ** 2),
+        ]
+        return Library(feats, "output", [0], ["capacity_next10"])
 
     def residual(self, fn: Predictor, x: torch.Tensor, physics: Physics) -> torch.Tensor:
         # without a rest the cell cannot gain capacity

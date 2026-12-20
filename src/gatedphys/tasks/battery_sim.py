@@ -24,6 +24,7 @@ import torch
 
 from ..data import TaskData, split_by_unit
 from ..physics import CallablePhysics, PhysicalParameter, Physics
+from ..symbolic import Library, polynomial_features
 from .base import Predictor, Task, register
 
 EA_R = 3500.0  # activation energy over the gas constant, K
@@ -41,6 +42,16 @@ def _prior(x: torch.Tensor, p: dict[str, torch.Tensor]) -> torch.Tensor:
     return q - p["a"] * arrhenius(T) * (torch.sqrt(n + H) - torch.sqrt(n))
 
 
+def _linear_fade(x: torch.Tensor, p: dict[str, torch.Tensor]) -> torch.Tensor:
+    return x[:, 3] - p["a_l"] * arrhenius(x[:, 1]) * H
+
+
+def _power_fade(x: torch.Tensor, p: dict[str, torch.Tensor]) -> torch.Tensor:
+    n, T, q = x[:, 0], x[:, 1], x[:, 3]
+    z = p["z"]
+    return q - p["a"] * arrhenius(T) * ((n + H) ** z - n.clamp_min(1e-9) ** z)
+
+
 @register
 class BatterySim(Task):
     name = "battery_sim"
@@ -50,7 +61,7 @@ class BatterySim(Task):
     ood = "Cells at 10 C and 50 C (training: 15-45 C)."
 
     def build(self) -> TaskData:
-        rng = np.random.default_rng(0)
+        rng = self.rng()
         rows = []
         cell = 0
         for T in (10, 15, 20, 25, 30, 35, 40, 45, 50):
@@ -81,13 +92,34 @@ class BatterySim(Task):
         )
         is_ood = np.isin(x[:, 1], (10, 50))
         idx_id = np.flatnonzero(~is_ood)
-        sp = split_by_unit(cells[idx_id], seed=0)
+        sp = split_by_unit(cells[idx_id], seed=self.split_seed)
         splits = {k: idx_id[v] for k, v in sp.items()}
         splits["ood"] = np.flatnonzero(is_ood)
         return TaskData(x, y, splits, meta, ["cycle", "temp_c", "c_rate", "capacity"], ["capacity_next"])
 
     def physics(self) -> Physics:
         return CallablePhysics(_prior, {"a": PhysicalParameter(0.003, learnable=True, positive=True)})
+
+    def physics_branches(self) -> dict[str, Physics]:
+        return {
+            "prior": self.physics(),
+            "linear_fade": CallablePhysics(
+                _linear_fade, {"a_l": PhysicalParameter(1e-5, learnable=True, positive=True)}
+            ),
+            "power_fade": CallablePhysics(
+                _power_fade,
+                {
+                    "a": PhysicalParameter(0.003, learnable=True, positive=True),
+                    "z": PhysicalParameter(0.5, learnable=True, bounds=(0.3, 1.0)),
+                },
+            ),
+        }
+
+    def library(self) -> Library:
+        """Degree-2 polynomial in (n/1000, c, (T-25)/10, 1-Q)."""
+        tr = [lambda v: v / 1000, lambda v: v, lambda v: (v - 25) / 10, lambda v: 1 - v]
+        feats = polynomial_features([0, 2, 1, 3], ["n", "c", "T", "1-Q"], 2, source="x", transforms=tr)
+        return Library(feats, "output", [0], ["capacity_next"])
 
     def residual(self, fn: Predictor, x: torch.Tensor, physics: Physics) -> torch.Tensor:
         # capacity does not recover: penalise any predicted increase,
