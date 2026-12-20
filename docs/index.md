@@ -1,4 +1,4 @@
-**Across 12 physics tasks (8 simulated, 4 on public data), a learned gate between a physics prior and a network gives the best in-distribution accuracy (mean rank 1.92 of 5 model families), but under distribution shift an additive residual correction is more robust (mean rank 1.75, best on 8 of 12 OOD splits), and on 3 of the 12 shifts the uncorrected physics beats every learned model.**
+Under distribution shift, a residual hybrid (a physics prior plus a learned correction) is the most robust of five model families across 12 physics tasks (8 simulated, 4 on public data): mean rank 1.75, best on 8 of 12 out-of-distribution splits. A learned gate between the prior and a network is best in distribution (mean rank 1.92) and falls to 2.50 out of distribution, because the gate depends on the inputs and drifts outside the training range. On 3 of the 12 shifts the uncorrected physics beats every learned model.
 
 # gatedphys: hybrid physics + ML models, and a benchmark of when they work
 
@@ -53,24 +53,6 @@ Priors, failure regimes, OOD splits and sample counts: [docs/tasks.md](tasks.md)
 
 Test NRMSE (RMSE over the sd of the task's target), mean over 5 seeds ± half-width of the 95 % t-interval; bold is the lowest mean. The PINN uses, per task, the physics-loss weight with the lowest validation error.
 
-In distribution:
-
-| task | physics only | NN only | residual hybrid | gated hybrid | PINN |
-|---|---|---|---|---|---|
-| `battery_sim` | 0.086 ± 0.000 | 0.037 ± 0.001 | 0.034 ± 0.000 | **0.033 ± 0.001** | 0.036 ± 0.001 |
-| `heat` | 0.131 ± 0.000 | 0.058 ± 0.003 | **0.050 ± 0.001** | 0.051 ± 0.001 | 0.060 ± 0.004 |
-| `heat_inverse` | 0.115 ± 0.000 | 0.058 ± 0.003 | 0.052 ± 0.002 | **0.052 ± 0.001** | 0.062 ± 0.004 |
-| `heat_exact` | **0.048 ± 0.000** | 0.060 ± 0.018 | 0.049 ± 0.000 | 0.049 ± 0.001 | 0.052 ± 0.002 |
-| `lotka_volterra` | 0.112 ± 0.000 | 0.031 ± 0.000 | **0.030 ± 0.000** | 0.031 ± 0.000 | 0.031 ± 0.000 |
-| `oscillator_inverse` | 0.031 ± 0.000 | 0.015 ± 0.000 | **0.015 ± 0.000** | 0.016 ± 0.001 | 0.016 ± 0.000 |
-| `pendulum` | 0.046 ± 0.000 | 0.010 ± 0.000 | **0.009 ± 0.000** | 0.010 ± 0.000 | 0.010 ± 0.000 |
-| `rain_sensor` | 1.117 ± 0.000 | 0.212 ± 0.025 | 0.210 ± 0.030 | **0.194 ± 0.012** | 0.207 ± 0.023 |
-| `cml_openmesh` | 0.475 ± 0.000 | 0.337 ± 0.016 | 0.352 ± 0.008 | **0.329 ± 0.011** | 0.345 ± 0.011 |
-| `cml_openmrg` | 3.721 ± 0.000 | 0.327 ± 0.023 | 0.378 ± 0.018 | **0.326 ± 0.023** | 0.330 ± 0.020 |
-| `nasa_battery` | 0.174 ± 0.000 | 0.094 ± 0.008 | 0.106 ± 0.016 | **0.088 ± 0.002** | 0.096 ± 0.010 |
-| `solar_surfrad` | 0.826 ± 0.000 | **0.604 ± 0.002** | 0.604 ± 0.002 | 0.606 ± 0.005 | 0.608 ± 0.002 |
-| mean rank | 4.67 | 2.75 | 2.25 | 1.92 | 3.42 |
-
 Out of distribution:
 
 | task | physics only | NN only | residual hybrid | gated hybrid | PINN |
@@ -88,6 +70,24 @@ Out of distribution:
 | `nasa_battery` | 0.236 ± 0.000 | 0.189 ± 0.036 | **0.138 ± 0.012** | 0.177 ± 0.008 | 0.186 ± 0.028 |
 | `solar_surfrad` | 0.494 ± 0.001 | 0.316 ± 0.008 | **0.312 ± 0.011** | 0.313 ± 0.002 | 0.319 ± 0.013 |
 | mean rank | 4.00 | 3.25 | 1.75 | 2.50 | 3.50 |
+
+In distribution:
+
+| task | physics only | NN only | residual hybrid | gated hybrid | PINN |
+|---|---|---|---|---|---|
+| `battery_sim` | 0.086 ± 0.000 | 0.037 ± 0.001 | 0.034 ± 0.000 | **0.033 ± 0.001** | 0.036 ± 0.001 |
+| `heat` | 0.131 ± 0.000 | 0.058 ± 0.003 | **0.050 ± 0.001** | 0.051 ± 0.001 | 0.060 ± 0.004 |
+| `heat_inverse` | 0.115 ± 0.000 | 0.058 ± 0.003 | 0.052 ± 0.002 | **0.052 ± 0.001** | 0.062 ± 0.004 |
+| `heat_exact` | **0.048 ± 0.000** | 0.060 ± 0.018 | 0.049 ± 0.000 | 0.049 ± 0.001 | 0.052 ± 0.002 |
+| `lotka_volterra` | 0.112 ± 0.000 | 0.031 ± 0.000 | **0.030 ± 0.000** | 0.031 ± 0.000 | 0.031 ± 0.000 |
+| `oscillator_inverse` | 0.031 ± 0.000 | 0.015 ± 0.000 | **0.015 ± 0.000** | 0.016 ± 0.001 | 0.016 ± 0.000 |
+| `pendulum` | 0.046 ± 0.000 | 0.010 ± 0.000 | **0.009 ± 0.000** | 0.010 ± 0.000 | 0.010 ± 0.000 |
+| `rain_sensor` | 1.117 ± 0.000 | 0.212 ± 0.025 | 0.210 ± 0.030 | **0.194 ± 0.012** | 0.207 ± 0.023 |
+| `cml_openmesh` | 0.475 ± 0.000 | 0.337 ± 0.016 | 0.352 ± 0.008 | **0.329 ± 0.011** | 0.345 ± 0.011 |
+| `cml_openmrg` | 3.721 ± 0.000 | 0.327 ± 0.023 | 0.378 ± 0.018 | **0.326 ± 0.023** | 0.330 ± 0.020 |
+| `nasa_battery` | 0.174 ± 0.000 | 0.094 ± 0.008 | 0.106 ± 0.016 | **0.088 ± 0.002** | 0.096 ± 0.010 |
+| `solar_surfrad` | 0.826 ± 0.000 | **0.604 ± 0.002** | 0.604 ± 0.002 | 0.606 ± 0.005 | 0.608 ± 0.002 |
+| mean rank | 4.67 | 2.75 | 2.25 | 1.92 | 3.42 |
 
 Per-task figures (error by regime, the gate over time, data efficiency), the gate and PINN-weight ablations and parameter recovery: [docs/results.md](results.md). What fails and why, task by task: [docs/analysis.md](analysis.md). Some findings:
 
