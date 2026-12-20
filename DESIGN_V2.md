@@ -137,7 +137,10 @@ class InnerSplits:
 - Folds: training units shuffled with `default_rng(20_000 + seed)` and
   dealt into `n_folds` groups. With fewer units than folds, leave-one-unit-out.
 - Validation units split 50/50 by unit with `default_rng(30_000 + seed)`;
-  with one validation unit, `stop = cal` and this is logged.
+  stopping and calibration units are disjoint, with at least one unit in
+  each; with one validation unit it is used for stopping, calibration is
+  empty, alpha = 1 and the fit is flagged `alpha_fallback = 1`
+  (amendment 1, A5).
 - `seed` is the model seed, so matched variants with the same seed use the
   same inner splits.
 - Test and OOD rows never enter `InnerSplits`.
@@ -263,7 +266,8 @@ def identify(sp, data, inner: InnerSplits, y_sd, cfg, seed) -> IdentifyResult
    multiplied by 10), stop at relative decrease below 1e-8 or `lm_iters`.
    The empty candidate is fitted the same way with theta alone.
 5. Cross-validation: for each candidate and fold, `fit_support` on the
-   other folds starting from the full-data fit, and the squared error on
+   other folds starting from the prior's initial parameters (never from
+   the full-data fit), and the squared error on
    the fold's rows. Per unit, the mean squared error; `cv_mse` the mean over
    units, `cv_se` their sd over sqrt(units).
 6. Select the candidate with the fewest terms among those with
@@ -363,8 +367,10 @@ Convex variant: `f = unscale(net(xs(x)))`, `y = sum_k pi_k E_k + pi_{K+1} f`,
 
 - `prefit`: inner splits; `identify` per expert (`lib="none"` if
   `mix_symbolic` is False); freeze the experts. Out-of-fold predictions:
-  for each fold, refit each expert's selected support (`fit_support`,
-  support fixed) on the other folds and predict the fold. `w_bar` by
+  for each fold, rerun the whole `identify` for each expert on the
+  training units outside the fold (discovery, candidates, selection with
+  inner folds from those units only, final fit from the prior's initial
+  values), and predict the fold with that expert (amendment 1, A4). `w_bar` by
   `scipy.optimize.minimize(method="SLSQP")` on the simplex from the
   out-of-fold predictions of all training rows. With fewer than
   `lib_min_units` training units, `w_bar = e_prior`. Initialise the
@@ -400,9 +406,14 @@ class Task:
 def get(name: str, **kwargs) -> Task
 ```
 
-Every simulated task uses `np.random.default_rng(self.data_seed)` where it
-now uses `default_rng(0)`, and `split_by_unit(..., seed=self.data_seed)`.
-At `data_seed = 0` the data are unchanged. Real-data tasks raise
+At `data_seed = 0` every simulated task keeps its existing generation
+(`default_rng(0)`, split seed 0), so the data are unchanged. For a non-zero
+`data_seed`, the task builds
+`ss = np.random.SeedSequence([zlib.crc32(name.encode()), data_seed])`,
+`sim_ss, split_ss, model_ss = ss.spawn(3)`, draws the simulation from
+`default_rng(sim_ss)` and the split from `default_rng(split_ss)`, and
+exposes `model_seed = int(model_ss.generate_state(1)[0] % 2**31)`, which
+the runner uses for every variant of the cell (amendment 1, A3). Real-data tasks raise
 `ValueError` for a non-zero `data_seed`.
 
 ### 6.2 Branches
@@ -474,15 +485,19 @@ and regime labels as in `pendulum`; for `pendulum_magnet` the regime is
   304 K, so isotherms are monotone); 40 densities per isotherm,
   `rho ~ U(50, 4000)` mol/m^3.
 - Noise: `p_obs = p (1 + 0.003 e1) + 0.005 e2`.
-- Input `(T, rho)`, target `p`, `unit` = isotherm. Rows with
-  `rho <= 2500` split 70/15/15 by isotherm; OOD: all rows with
-  `rho > 2500`.
+- Input `(T, rho)`, target `p`, `unit` = isotherm. 20 of the 80
+  isotherms are OOD isotherms (amendment 1, A6). OOD split: rows of OOD
+  isotherms with `rho > 2500`. The other 60 isotherms give the
+  train/val/test rows with `rho <= 2500`, split 70/15/15 by isotherm.
+  Rows of OOD isotherms with `rho <= 2500` and rows of development
+  isotherms with `rho > 2500` are not used. Estimand: density
+  extrapolation on unseen isotherms.
 - Regime: `"prior holds"` where `|p - rho R T|/p < 0.02`.
 - The truncation remainder after the three listed terms is below 0.013 MPa
   for `rho <= 2500` and grows in the OOD range.
 - PINN residual: `fn(x) - P(x)` at collocation rows with
   `T ~ U(320, 450)`, `rho ~ U(50, 200)`.
-- 3200 rows: about 1390 train, 300 val, 300 test, 1210 OOD.
+- 3200 rows generated: about 1040 train, 225 val, 225 test, 300 OOD used.
 
 ## 8. Runner
 

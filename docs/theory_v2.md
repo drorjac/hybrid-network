@@ -388,8 +388,12 @@ term vanishes by the lemma.
 ### 5.6 Proposition 5 (stacking with fitted experts)
 
 Let $\hat E_k$ be fitted experts and assume the validation noise is
-independent of them, which holds for out-of-fold predictions because each
-prediction comes from an expert fitted without the row's unit. Write
+independent of them. This holds for out-of-fold predictions only when the
+entire stage A (discovery, candidate set, selection and final fit, started
+from the prior's initial values) is rerun without the row's unit, so that
+the unit influences neither the selected support nor the initialisation
+of its own prediction (`docs/protocol_v2_amendment1.md`, A4). Excluding
+the unit from the final fit alone is not sufficient. Write
 $b_k(x) = \mathbb E[\hat E_k(x)] - m(x)$ and
 $\eta_k(x) = \hat E_k(x) - \mathbb E[\hat E_k(x)]$. The population
 stacking risk is
