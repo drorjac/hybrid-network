@@ -820,7 +820,10 @@ def dev_checks(df: pd.DataFrame, ovb: pd.DataFrame | None = None) -> pd.DataFram
         }
     )
     if ovb is not None and not ovb.empty:
-        g = ovb[ovb.variant == "physics"]
+        # The development run fits no physics-only model on these tasks;
+        # symres:libminus (the prior with the true terms removed from the
+        # library) is the omitted-variable case there (deviation log).
+        g = ovb[ovb.variant.isin(["physics", "symres:libminus"])]
         same = np.sign(g["measured"]) == np.sign(g["predicted"])
         rows.append(
             {
@@ -860,7 +863,17 @@ def write_dev(out: Path, doc: Path, bench: Path = Path("results/benchmark")) -> 
         r = rec.groupby(["task", "variant"])[["sym_f1", "sym_exact", "sym_coef_err", "sym_n_terms"]].mean()
         L += ["## Recovery", "", _table(r.reset_index())]
     ovb_p = out / "checks" / "ovb.csv"
-    checks = dev_checks(df, pd.read_csv(ovb_p) if ovb_p.exists() else None)
+    cdf = df
+    if not ctx.empty:
+        # The prior of the existing tasks was fitted in the first benchmark
+        # only; D1, D4 and D5 compare against it there.
+        have = set(df.loc[df.variant == "physics", "task"])
+        phys = ctx[(ctx.variant == "physics") & ~ctx.task.isin(have)].copy()
+        if "failed" not in phys:
+            phys["failed"] = 0
+        phys["failed"] = phys["failed"].fillna(0)
+        cdf = pd.concat([df, phys], ignore_index=True)
+    checks = dev_checks(cdf, pd.read_csv(ovb_p) if ovb_p.exists() else None)
     L += ["## Development hypotheses D1 to D7", "", _table(checks)]
     if "failed" in df:
         f = df[df.split == "test"].groupby("variant")["failed"].agg(["sum", "count"]).reset_index()

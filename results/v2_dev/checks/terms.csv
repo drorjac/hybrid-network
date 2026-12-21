@@ -1,0 +1,292 @@
+task,variant,term,selected,fits
+battery_sim,mixture,capacity_next:1-Q,2,2
+battery_sim,mixture,capacity_next:1-Q^2,2,2
+battery_sim,mixture,capacity_next:c,2,2
+battery_sim,mixture,capacity_next:n,2,2
+battery_sim,mixture,capacity_next:n 1-Q,2,2
+battery_sim,mixture,capacity_next:n T,2,2
+battery_sim,mixture,capacity_next:n c,2,2
+battery_sim,mixture:convex,capacity_next:1-Q,2,2
+battery_sim,mixture:convex,capacity_next:1-Q^2,2,2
+battery_sim,mixture:convex,capacity_next:c,2,2
+battery_sim,mixture:convex,capacity_next:n,2,2
+battery_sim,mixture:convex,capacity_next:n 1-Q,2,2
+battery_sim,mixture:convex,capacity_next:n T,2,2
+battery_sim,mixture:convex,capacity_next:n c,2,2
+battery_sim,mixture:stack,capacity_next:1-Q,2,2
+battery_sim,mixture:stack,capacity_next:1-Q^2,2,2
+battery_sim,mixture:stack,capacity_next:c,2,2
+battery_sim,mixture:stack,capacity_next:n,2,2
+battery_sim,mixture:stack,capacity_next:n 1-Q,2,2
+battery_sim,mixture:stack,capacity_next:n T,2,2
+battery_sim,mixture:stack,capacity_next:n c,2,2
+battery_sim,symres,capacity_next:1-Q,2,2
+battery_sim,symres,capacity_next:1-Q^2,2,2
+battery_sim,symres,capacity_next:c,2,2
+battery_sim,symres,capacity_next:n,2,2
+battery_sim,symres,capacity_next:n 1-Q,2,2
+battery_sim,symres,capacity_next:n T,2,2
+battery_sim,symres,capacity_next:n c,2,2
+battery_sim,symres:nonet,capacity_next:1-Q,2,2
+battery_sim,symres:nonet,capacity_next:1-Q^2,2,2
+battery_sim,symres:nonet,capacity_next:c,2,2
+battery_sim,symres:nonet,capacity_next:n,2,2
+battery_sim,symres:nonet,capacity_next:n 1-Q,2,2
+battery_sim,symres:nonet,capacity_next:n T,2,2
+battery_sim,symres:nonet,capacity_next:n c,2,2
+cml_openmesh,symres,rain_mmh:Abar,1,2
+cml_openmesh,symres,rain_mmh:P,1,2
+cml_openmesh,symres:nonet,rain_mmh:Abar,1,2
+cml_openmesh,symres:nonet,rain_mmh:P,1,2
+cml_openmrg,mixture,rain_mmh:P,1,2
+cml_openmrg,mixture:convex,rain_mmh:P,1,2
+cml_openmrg,mixture:stack,rain_mmh:P,1,2
+cml_openmrg,symres,rain_mmh:Abar,1,2
+cml_openmrg,symres,rain_mmh:P,2,2
+cml_openmrg,symres:nonet,rain_mmh:Abar,1,2
+cml_openmrg,symres:nonet,rain_mmh:P,2,2
+heat,mixture,u:g1,2,2
+heat,mixture,u:g2,2,2
+heat,mixture,u:g3,2,2
+heat,mixture,u:g4,2,2
+heat,mixture,u:g5,2,2
+heat,mixture,u:g6,2,2
+heat,mixture,u:g8,2,2
+heat,mixture:convex,u:g1,2,2
+heat,mixture:convex,u:g2,2,2
+heat,mixture:convex,u:g3,2,2
+heat,mixture:convex,u:g4,2,2
+heat,mixture:convex,u:g5,2,2
+heat,mixture:convex,u:g6,2,2
+heat,mixture:convex,u:g8,2,2
+heat,mixture:stack,u:g1,2,2
+heat,mixture:stack,u:g2,2,2
+heat,mixture:stack,u:g3,2,2
+heat,mixture:stack,u:g4,2,2
+heat,mixture:stack,u:g5,2,2
+heat,mixture:stack,u:g6,2,2
+heat,mixture:stack,u:g8,2,2
+heat,symres,u:g1,2,2
+heat,symres,u:g2,2,2
+heat,symres,u:g3,2,2
+heat,symres,u:g4,2,2
+heat,symres,u:g5,2,2
+heat,symres,u:g6,2,2
+heat,symres,u:g8,2,2
+heat,symres:nonet,u:g1,2,2
+heat,symres:nonet,u:g2,2,2
+heat,symres:nonet,u:g3,2,2
+heat,symres:nonet,u:g4,2,2
+heat,symres:nonet,u:g5,2,2
+heat,symres:nonet,u:g6,2,2
+heat,symres:nonet,u:g8,2,2
+heat_exact,symres:dense,u:g1,3,3
+heat_exact,symres:dense,u:g10,3,3
+heat_exact,symres:dense,u:g11,3,3
+heat_exact,symres:dense,u:g12,3,3
+heat_exact,symres:dense,u:g2,3,3
+heat_exact,symres:dense,u:g3,3,3
+heat_exact,symres:dense,u:g4,3,3
+heat_exact,symres:dense,u:g5,3,3
+heat_exact,symres:dense,u:g6,3,3
+heat_exact,symres:dense,u:g7,3,3
+heat_exact,symres:dense,u:g8,3,3
+heat_exact,symres:dense,u:g9,3,3
+heat_inverse,mixture,u:g1,2,2
+heat_inverse,mixture,u:g2,2,2
+heat_inverse,mixture,u:g3,2,2
+heat_inverse,mixture,u:g4,2,2
+heat_inverse,mixture,u:g5,2,2
+heat_inverse,mixture,u:g6,2,2
+heat_inverse,mixture:convex,u:g1,2,2
+heat_inverse,mixture:convex,u:g2,2,2
+heat_inverse,mixture:convex,u:g3,2,2
+heat_inverse,mixture:convex,u:g4,2,2
+heat_inverse,mixture:convex,u:g5,2,2
+heat_inverse,mixture:convex,u:g6,2,2
+heat_inverse,mixture:stack,u:g1,2,2
+heat_inverse,mixture:stack,u:g2,2,2
+heat_inverse,mixture:stack,u:g3,2,2
+heat_inverse,mixture:stack,u:g4,2,2
+heat_inverse,mixture:stack,u:g5,2,2
+heat_inverse,mixture:stack,u:g6,2,2
+heat_inverse,symres,u:g1,2,2
+heat_inverse,symres,u:g2,2,2
+heat_inverse,symres,u:g3,2,2
+heat_inverse,symres,u:g4,2,2
+heat_inverse,symres,u:g5,2,2
+heat_inverse,symres,u:g6,2,2
+heat_inverse,symres,u:g8,2,2
+heat_inverse,symres:nonet,u:g1,2,2
+heat_inverse,symres:nonet,u:g2,2,2
+heat_inverse,symres:nonet,u:g3,2,2
+heat_inverse,symres:nonet,u:g4,2,2
+heat_inverse,symres:nonet,u:g5,2,2
+heat_inverse,symres:nonet,u:g6,2,2
+heat_inverse,symres:nonet,u:g8,2,2
+lotka_volterra,mixture,prey:u sin,2,2
+lotka_volterra,mixture,prey:u^2 sin,2,2
+lotka_volterra,mixture:convex,prey:u sin,2,2
+lotka_volterra,mixture:convex,prey:u^2 sin,2,2
+lotka_volterra,mixture:stack,prey:u sin,2,2
+lotka_volterra,mixture:stack,prey:u^2 sin,2,2
+lotka_volterra,symres,prey:u sin,2,2
+lotka_volterra,symres,prey:u^2,2,2
+lotka_volterra,symres,prey:u^2 sin,2,2
+lotka_volterra,symres:nonet,prey:u sin,2,2
+lotka_volterra,symres:nonet,prey:u^2,2,2
+lotka_volterra,symres:nonet,prey:u^2 sin,2,2
+nasa_battery,mixture,capacity_next10:1-exp(-rest/24),2,2
+nasa_battery,mixture:convex,capacity_next10:1-exp(-rest/24),2,2
+nasa_battery,mixture:stack,capacity_next10:1-exp(-rest/24),2,2
+nasa_battery,symres,capacity_next10:1-exp(-rest/24),2,2
+nasa_battery,symres:nonet,capacity_next10:1-exp(-rest/24),2,2
+oscillator_inverse,symres,v:x^3,2,2
+oscillator_inverse,symres:dense,v:v^2,3,3
+oscillator_inverse,symres:dense,v:v^3,3,3
+oscillator_inverse,symres:dense,v:x v,3,3
+oscillator_inverse,symres:dense,v:x v^2,3,3
+oscillator_inverse,symres:dense,v:x^2,3,3
+oscillator_inverse,symres:dense,v:x^2 v,3,3
+oscillator_inverse,symres:dense,v:x^3,3,3
+oscillator_inverse,symres:joint,v:x^3,3,3
+oscillator_inverse,symres:joint-noortho,v:x^3,3,3
+oscillator_inverse,symres:nonet,v:x^3,2,2
+oscillator_inverse,symres:noortho,v:x^3,3,3
+oscillator_inverse,symres:noshrink,v:x^3,3,3
+oscillator_inverse,symres:nosupport,v:x^3,3,3
+pendulum,mixture,omega:omega|omega|,2,2
+pendulum,mixture,omega:sin(theta),1,2
+pendulum,mixture,omega:tanh(omega/0.1),1,2
+pendulum,mixture,omega:theta,1,2
+pendulum,mixture:convex,omega:omega|omega|,2,2
+pendulum,mixture:convex,omega:sin(theta),1,2
+pendulum,mixture:convex,omega:tanh(omega/0.1),1,2
+pendulum,mixture:convex,omega:theta,1,2
+pendulum,mixture:stack,omega:omega|omega|,2,2
+pendulum,mixture:stack,omega:sin(theta),1,2
+pendulum,mixture:stack,omega:tanh(omega/0.1),1,2
+pendulum,mixture:stack,omega:theta,1,2
+pendulum,symres,omega:omega|omega|,2,2
+pendulum,symres,omega:tanh(omega/0.1),2,2
+pendulum,symres:nonet,omega:omega|omega|,2,2
+pendulum,symres:nonet,omega:tanh(omega/0.1),2,2
+pendulum_drag,mixture,omega:omega|omega|,2,2
+pendulum_drag,mixture,omega:sin(theta),1,2
+pendulum_drag,mixture,omega:theta,1,2
+pendulum_drag,mixture:convex,omega:omega|omega|,2,2
+pendulum_drag,mixture:convex,omega:sin(theta),1,2
+pendulum_drag,mixture:convex,omega:theta,1,2
+pendulum_drag,mixture:stack,omega:omega|omega|,2,2
+pendulum_drag,mixture:stack,omega:sin(theta),1,2
+pendulum_drag,mixture:stack,omega:theta,1,2
+pendulum_drag,symres,omega:omega|omega|,2,2
+pendulum_drag,symres:nonet,omega:omega|omega|,2,2
+pendulum_drag_inverse,mixture,omega:omega|omega|,2,2
+pendulum_drag_inverse,mixture,omega:sin(theta),1,2
+pendulum_drag_inverse,mixture,omega:theta,1,2
+pendulum_drag_inverse,mixture:convex,omega:omega|omega|,2,2
+pendulum_drag_inverse,mixture:convex,omega:sin(theta),1,2
+pendulum_drag_inverse,mixture:convex,omega:theta,1,2
+pendulum_drag_inverse,mixture:stack,omega:omega|omega|,2,2
+pendulum_drag_inverse,mixture:stack,omega:sin(theta),1,2
+pendulum_drag_inverse,mixture:stack,omega:theta,1,2
+pendulum_drag_inverse,symres,omega:omega|omega|,2,2
+pendulum_drag_inverse,symres:nonet,omega:omega|omega|,2,2
+pendulum_magnet,mixture,omega:sin(2 theta),2,2
+pendulum_magnet,mixture,omega:sin(theta),2,2
+pendulum_magnet,mixture,omega:theta,2,2
+pendulum_magnet,mixture:convex,omega:sin(2 theta),2,2
+pendulum_magnet,mixture:convex,omega:sin(theta),2,2
+pendulum_magnet,mixture:convex,omega:theta,2,2
+pendulum_magnet,mixture:stack,omega:sin(2 theta),2,2
+pendulum_magnet,mixture:stack,omega:sin(theta),2,2
+pendulum_magnet,mixture:stack,omega:theta,2,2
+pendulum_magnet,symres,omega:sin(2 theta),2,2
+pendulum_magnet,symres,omega:sin(theta),2,2
+pendulum_magnet,symres,omega:theta,2,2
+pendulum_magnet,symres:nonet,omega:sin(2 theta),2,2
+pendulum_magnet,symres:nonet,omega:sin(theta),2,2
+pendulum_magnet,symres:nonet,omega:theta,2,2
+rain_sensor,mixture,rain_mmh:Abar,2,2
+rain_sensor,mixture,rain_mmh:Abar freq/100,1,2
+rain_sensor,mixture,rain_mmh:P,2,2
+rain_sensor,mixture,rain_mmh:P^2,2,2
+rain_sensor,mixture:convex,rain_mmh:Abar,2,2
+rain_sensor,mixture:convex,rain_mmh:Abar freq/100,1,2
+rain_sensor,mixture:convex,rain_mmh:P,2,2
+rain_sensor,mixture:convex,rain_mmh:P^2,2,2
+rain_sensor,mixture:stack,rain_mmh:Abar,2,2
+rain_sensor,mixture:stack,rain_mmh:Abar freq/100,1,2
+rain_sensor,mixture:stack,rain_mmh:P,2,2
+rain_sensor,mixture:stack,rain_mmh:P^2,2,2
+rain_sensor,symres,rain_mmh:Abar,2,2
+rain_sensor,symres,rain_mmh:Abar freq/100,1,2
+rain_sensor,symres,rain_mmh:P,2,2
+rain_sensor,symres,rain_mmh:P^2,2,2
+rain_sensor,symres,rain_mmh:sqrt(P+1e-3),1,2
+rain_sensor,symres:nonet,rain_mmh:Abar,2,2
+rain_sensor,symres:nonet,rain_mmh:Abar freq/100,1,2
+rain_sensor,symres:nonet,rain_mmh:P,2,2
+rain_sensor,symres:nonet,rain_mmh:P^2,2,2
+rain_sensor,symres:nonet,rain_mmh:sqrt(P+1e-3),1,2
+real_gas,symres,p:r^2,2,2
+real_gas,symres,p:r^3,2,2
+real_gas,symres,p:r^4,2,2
+real_gas,symres,p:tau r^3,2,2
+real_gas,symres,p:tau r^4,2,2
+real_gas,symres:dense,p:r,3,3
+real_gas,symres:dense,p:r^2,3,3
+real_gas,symres:dense,p:r^3,3,3
+real_gas,symres:dense,p:r^4,3,3
+real_gas,symres:dense,p:tau r,3,3
+real_gas,symres:dense,p:tau r^2,3,3
+real_gas,symres:dense,p:tau r^3,3,3
+real_gas,symres:dense,p:tau r^4,3,3
+real_gas,symres:dense,p:tau^2 r,3,3
+real_gas,symres:dense,p:tau^2 r^2,3,3
+real_gas,symres:libminus,p:r,3,3
+real_gas,symres:libminus,p:r^3,3,3
+real_gas,symres:libminus,p:tau r,3,3
+real_gas,symres:libminus,p:tau r^4,3,3
+real_gas,symres:libminus,p:tau^2 r^2,3,3
+real_gas,symres:nonet,p:r^2,2,2
+real_gas,symres:nonet,p:r^3,2,2
+real_gas,symres:nonet,p:r^4,2,2
+real_gas,symres:nonet,p:tau r^3,2,2
+real_gas,symres:nonet,p:tau r^4,2,2
+real_gas,symres:noortho,p:r^2,3,3
+real_gas,symres:noortho,p:r^3,3,3
+real_gas,symres:noortho,p:r^4,3,3
+real_gas,symres:noortho,p:tau r^3,3,3
+real_gas,symres:noortho,p:tau r^4,3,3
+real_gas,symres:noshrink,p:r^2,3,3
+real_gas,symres:noshrink,p:r^3,3,3
+real_gas,symres:noshrink,p:r^4,3,3
+real_gas,symres:noshrink,p:tau r^3,3,3
+real_gas,symres:noshrink,p:tau r^4,3,3
+real_gas,symres:nosupport,p:r^2,3,3
+real_gas,symres:nosupport,p:r^3,3,3
+real_gas,symres:nosupport,p:r^4,3,3
+real_gas,symres:nosupport,p:tau r^3,3,3
+real_gas,symres:nosupport,p:tau r^4,3,3
+solar_surfrad,mixture,ghi_next_hour:P kt,2,2
+solar_surfrad,mixture,ghi_next_hour:P kt_30,2,2
+solar_surfrad,mixture,ghi_next_hour:P temp/30,2,2
+solar_surfrad,mixture,ghi_next_hour:cosz,2,2
+solar_surfrad,mixture:convex,ghi_next_hour:P kt,2,2
+solar_surfrad,mixture:convex,ghi_next_hour:P kt_30,2,2
+solar_surfrad,mixture:convex,ghi_next_hour:P temp/30,2,2
+solar_surfrad,mixture:convex,ghi_next_hour:cosz,2,2
+solar_surfrad,mixture:stack,ghi_next_hour:P kt,2,2
+solar_surfrad,mixture:stack,ghi_next_hour:P kt_30,2,2
+solar_surfrad,mixture:stack,ghi_next_hour:P temp/30,2,2
+solar_surfrad,mixture:stack,ghi_next_hour:cosz,2,2
+solar_surfrad,symres,ghi_next_hour:P kt,2,2
+solar_surfrad,symres,ghi_next_hour:P kt_30,2,2
+solar_surfrad,symres,ghi_next_hour:P rh/100,1,2
+solar_surfrad,symres,ghi_next_hour:P temp/30,1,2
+solar_surfrad,symres:nonet,ghi_next_hour:P kt,2,2
+solar_surfrad,symres:nonet,ghi_next_hour:P kt_30,2,2
+solar_surfrad,symres:nonet,ghi_next_hour:P rh/100,1,2
+solar_surfrad,symres:nonet,ghi_next_hour:P temp/30,1,2

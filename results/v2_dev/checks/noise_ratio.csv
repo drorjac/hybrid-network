@@ -1,0 +1,12 @@
+task,term,noise_to_feature_var
+lotka_volterra,prey:u sin,9.949703770725492e-05
+lotka_volterra,prey:u^2,0.0007904497193701314
+lotka_volterra,prey:u^2 sin,0.00040625896505211076
+oscillator_inverse,v:x^3,0.00041537337428149173
+pendulum,omega:omega|omega|,4.635213915529072e-05
+pendulum,omega:tanh(omega/0.1),0.0003623061722356974
+pendulum_drag,omega:omega|omega|,4.62884909811158e-05
+pendulum_drag_inverse,omega:omega|omega|,4.62884909811158e-05
+pendulum_magnet,omega:sin(2 theta),0.00013501836487882527
+pendulum_magnet,omega:sin(theta),4.3605698645260954e-05
+pendulum_magnet,omega:theta,2.10393305648564e-05
