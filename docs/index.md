@@ -96,6 +96,10 @@ Per-task figures (error by regime, the gate over time, data efficiency), the gat
 - Accuracy and identifiability disagree: on the oscillator the residual hybrid predicts best but leaves the damping ratio 140 % off; the PINN and the gated hybrid recover it within 4 %.
 - With 5 % of the training data, every hybrid on the NASA batteries is worse than the physics prior alone (NRMSE 1.27 to 2.46 against 0.175).
 
+## V2 (experimental): sparse symbolic closures and expert mixtures
+
+Two further families, `symres` and `mixture`, add a sparse term from a candidate library inside the physics prior, chosen by cross-validated sparse regression, and a network correction that fades out away from the training data. They were tested under a preregistered protocol on the twelve simulated tasks regenerated with fresh data seeds (60 paired datasets per comparison). Out of distribution, `symres` has 0.69 [0.64, 0.75] times the error of the residual hybrid, and `mixture` 0.45 [0.41, 0.49] times that of the gated hybrid. The gain is concentrated on tasks whose library contains the missing term, several of them by construction. With that term removed from the library, or on a mechanism the library cannot express, `symres` is worse than the residual hybrid. Findings, caveats and links to the theory and protocol: [docs/findings_v2.md](findings_v2.md).
+
 ## Reproduce
 
 ```bash

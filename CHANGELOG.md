@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 (unreleased)
+
+- `symres`: a sparse library term inside the physics prior (in the ODE right-hand side where there is one), selected by STLSQ with unit-level cross-validation after the physical parameters are partialled out. A network correction is weighted by a nearest-neighbour support kernel and shrunk by a factor fitted on calibration units.
+- `mixture`: several physics experts with their own sparse corrections, weighted locally by a gate and globally by out-of-fold stacking, with the weights returning to the stacked ones away from the training data.
+- Four tasks: `pendulum_drag`, `pendulum_drag_inverse`, `pendulum_magnet` and `real_gas`. Ground-truth terms and recovery metrics on the tasks with a known missing term. Per-task data seeds for regenerated datasets.
+- Theory (`docs/theory_v2.md`), preregistered protocol and amendment, development and confirmatory runs, and a findings page. Optional extra `symbolic` (pysindy, scikit-learn).
+
 ## 0.2.0 (unreleased)
 
 The repository becomes `gatedphys`, a general library and benchmark for

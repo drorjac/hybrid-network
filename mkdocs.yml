@@ -12,6 +12,14 @@ nav:
   - Running the benchmark: benchmark.md
   - Results: results.md
   - Failure analysis: analysis.md
+  - "V2: symbolic closures and expert mixtures":
+      - Findings: findings_v2.md
+      - Theory: theory_v2.md
+      - Protocol: protocol_v2.md
+      - Protocol amendment 1: protocol_v2_amendment1.md
+      - Confirmatory results: results_v2_confirm.md
+      - Development results: results_v2_dev.md
+      - Deviations: design_v2_deviations.md
   - API reference: api.md
 plugins:
   - search
