@@ -321,3 +321,21 @@ def test_checks_parse_seed_and_rebuild_the_fitted_kernel(tmp_path, line_task, mo
     res = v2_checks.diagnostics(tmp_path)
     kd = res["kappa_distance"]
     assert not kd.empty and set(kd.data_seed) == {0}
+
+
+def test_confirm_mixture_uses_three_stacking_folds(monkeypatch):
+    """Amendment A4 cut: confirmatory mixture jobs stack over 3 folds."""
+    seen = {}
+
+    def fake_build(family, task, cfg, seed=0):
+        seen["cfg"] = cfg
+        raise RuntimeError("stop")
+
+    monkeypatch.setattr(runner, "build_model", fake_build)
+    task = runner._task("pendulum", 1001)
+    with pytest.raises(RuntimeError):
+        runner._job_rows(runner.Job("pendulum", "mixture", 0, 1.0, 1001), task, 0, None)
+    assert seen["cfg"].stack_folds == 3
+    with pytest.raises(RuntimeError):
+        runner._job_rows(runner.Job("pendulum", "mixture", 0), runner._task("pendulum"), 0, None)
+    assert seen["cfg"].stack_folds == 5

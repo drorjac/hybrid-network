@@ -61,6 +61,7 @@ class ModelConfig:
     lib_taus, lib_ridge, lib_rounds: STLSQ thresholds, ridge, rounds.
     lib_max_rows, lib_min_units, lib_folds: stage-A rows, the minimum
         number of training units for a library, and the unit folds.
+    stack_folds: unit folds for the out-of-fold stacking of `mixture`.
     lm_iters, rank_rtol, alias_tol: Levenberg-Marquardt iterations, the
         rank tolerance and the aliasing ratio.
     ortho_weight: weight of the projection penalty (0 disables).
@@ -89,6 +90,7 @@ class ModelConfig:
     lib_max_rows: int = 6000
     lib_min_units: int = 5
     lib_folds: int = 5
+    stack_folds: int = 5
     lm_iters: int = 50
     rank_rtol: float = 1e-8
     alias_tol: float = 1e-3

@@ -32,7 +32,7 @@ import sys
 import time
 from collections.abc import Iterable, Sequence
 from concurrent.futures import ProcessPoolExecutor, as_completed
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import numpy as np
@@ -126,6 +126,10 @@ def variant_spec(variant: str) -> tuple[str, ModelConfig]:
             raise ValueError(f"unknown {fam} variant {variant!r}; options: {sorted(k for k in opts if k)}")
         return fam, ModelConfig(**opts[opt])
     return variant, ModelConfig()
+
+
+CONFIRM_DATA_SEEDS = (1001, 1002, 1003, 1004, 1005)
+CONFIRM_STACK_FOLDS = 3
 
 
 @dataclass(frozen=True)
@@ -248,6 +252,10 @@ def _job_rows(job: Job, task, seed: int, pred_dir: str | None) -> tuple[list[dic
     Raises on any error or non-finite prediction."""
     data = task.load()
     family, mcfg = variant_spec(job.variant)
+    if family == "mixture" and job.data_seed in CONFIRM_DATA_SEEDS:
+        # Protocol amendment 1, A4: stacking folds reduced from 5 to 3 in the
+        # confirmatory run after the pilot projection (deviation log).
+        mcfg = replace(mcfg, stack_folds=CONFIRM_STACK_FOLDS)
     model = build_model(family, task, mcfg, seed=seed)
     res = fit(model, task, TrainConfig(seed=seed, train_fraction=job.frac))
     if not _finite(res):

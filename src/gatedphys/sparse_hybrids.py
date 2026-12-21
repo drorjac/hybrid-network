@@ -418,7 +418,12 @@ class PhysicsMixture(_StagedModel):
         pos = np.full(len(data.x), -1)
         pos[train] = np.arange(len(train))
         oof = np.zeros((len(train), self.d_out, self.K))
-        for f in self.inner.folds:
+        folds = (
+            self.inner.folds
+            if mc.stack_folds == mc.lib_folds
+            else make_folds(train, units, mc.stack_folds, seed)
+        )
+        for f in folds:
             comp = np.setdiff1d(train, f)
             folds_in = make_folds(comp, units, mc.lib_folds, seed)
             xf = torch.as_tensor(data.x[f], dtype=torch.float64)
