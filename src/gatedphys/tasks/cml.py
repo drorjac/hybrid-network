@@ -200,3 +200,10 @@ class CMLOpenMRG(CMLTask):
     name = "cml_openmrg"
     dataset = "openmrg"
     summary = "Rain from 37 OpenMRG (Gothenburg) links at 28-39 GHz, 10-min bins, gauge reference."
+
+
+@register
+class CMLOpenRainER(CMLTask):
+    name = "cml_openrainer"
+    dataset = "openrainer"
+    summary = "Rain from 40 OpenRainER (Emilia-Romagna) links at 15-40 GHz, 15-min bins, radar reference."

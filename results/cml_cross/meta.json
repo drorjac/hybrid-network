@@ -1,0 +1,16 @@
+{
+ "n_train_cap": 20000,
+ "n_val_cap": 4000,
+ "n_test_cap": 10000,
+ "seeds": 3,
+ "models": [
+  "PL",
+  "WA",
+  "NN",
+  "gate:mlp",
+  "gate:preds",
+  "gate:gru",
+  "gate:global"
+ ],
+ "minutes": 5.4
+}
