@@ -1,0 +1,10 @@
+model,seed,epochs,test_nrmse,ood_nrmse
+physics,0,0,3.7212,3.5181
+nn,0,40,0.3223,0.5465
+residual,0,40,0.3957,1.0458
+gated,0,40,0.3374,0.5411
+pinn,0,40,0.3165,0.5444
+residual+noise,0,40,0.4628,0.8841
+residual+adv,0,40,0.3596,0.7157
+nn+noise,0,40,0.3258,0.5483
+nn+adv,0,40,0.3251,0.5473

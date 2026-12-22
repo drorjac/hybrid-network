@@ -1,0 +1,21 @@
+{
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "max_epochs": 200,
+ "eps_db": [
+  0.25,
+  0.5,
+  1.0,
+  2.0,
+  4.0
+ ],
+ "defense_eps_db": 1.0,
+ "rows_per_model": 1500,
+ "rain_threshold": 2.0,
+ "quantization_db": 0.1,
+ "row_sample_seed": 0,
+ "attack_seed": 0
+}

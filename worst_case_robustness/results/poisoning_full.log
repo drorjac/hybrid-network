@@ -1,0 +1,103 @@
+10:55:43 residual crude 0.05 none: missed 0.150 trig 0.151 removed 0.00/0.000
+10:55:48 residual crude 0.05 robust_z: missed 0.087 trig 0.082 removed 0.03/0.007
+10:55:53 residual crude 0.1 none: missed 0.102 trig 0.166 removed 0.00/0.000
+10:56:00 residual crude 0.1 robust_z: missed 0.273 trig 0.389 removed 0.02/0.007
+10:56:05 residual crude 0.2 none: missed 0.179 trig 0.217 removed 0.00/0.000
+10:56:20 residual crude 0.2 robust_z: missed 0.174 trig 0.169 removed 0.01/0.004
+10:56:30 residual targeted 0.05 none: missed 0.221 trig 0.328 removed 0.00/0.000
+10:56:41 residual targeted 0.05 robust_z: missed 0.117 trig 0.108 removed 0.06/0.009
+10:56:48 residual targeted 0.1 none: missed 0.105 trig 0.126 removed 0.00/0.000
+10:56:55 residual targeted 0.1 robust_z: missed 0.198 trig 0.365 removed 0.05/0.006
+10:57:03 residual targeted 0.2 none: missed 0.344 trig 0.380 removed 0.00/0.000
+10:57:18 residual targeted 0.2 robust_z: missed 0.315 trig 0.303 removed 0.07/0.005
+10:57:29 residual stealthy 0.05 none: missed 0.148 trig 0.237 removed 0.00/0.000
+10:57:38 residual stealthy 0.05 robust_z: missed 0.120 trig 0.094 removed 0.03/0.009
+10:57:44 residual stealthy 0.1 none: missed 0.418 trig 0.440 removed 0.00/0.000
+10:57:48 residual stealthy 0.1 robust_z: missed 0.195 trig 0.179 removed 0.03/0.006
+10:57:55 residual stealthy 0.2 none: missed 0.420 trig 0.372 removed 0.00/0.000
+10:58:02 residual stealthy 0.2 robust_z: missed 0.391 trig 0.420 removed 0.06/0.005
+10:58:14 residual backdoor 0.05 none: missed 0.092 trig 0.192 removed 0.00/0.000
+10:58:23 residual backdoor 0.05 robust_z: missed 0.191 trig 0.375 removed 0.01/0.008
+10:58:27 residual backdoor 0.1 none: missed 0.098 trig 0.199 removed 0.00/0.000
+10:58:33 residual backdoor 0.1 robust_z: missed 0.061 trig 0.225 removed 0.01/0.009
+10:58:39 residual backdoor 0.2 none: missed 0.151 trig 0.392 removed 0.00/0.000
+10:58:54 residual backdoor 0.2 robust_z: missed 0.063 trig 0.279 removed 0.01/0.009
+10:59:23 nn crude 0.05 none: missed 0.171 trig 0.255 removed 0.00/0.000
+10:59:53 nn crude 0.05 robust_z: missed 0.172 trig 0.155 removed 0.03/0.007
+11:00:02 nn crude 0.1 none: missed 0.111 trig 0.177 removed 0.00/0.000
+11:00:08 nn crude 0.1 robust_z: missed 0.078 trig 0.092 removed 0.02/0.007
+11:00:12 nn crude 0.2 none: missed 0.133 trig 0.149 removed 0.00/0.000
+11:00:18 nn crude 0.2 robust_z: missed 0.213 trig 0.223 removed 0.01/0.004
+11:00:21 nn targeted 0.05 none: missed 0.147 trig 0.232 removed 0.00/0.000
+11:00:27 nn targeted 0.05 robust_z: missed 0.198 trig 0.213 removed 0.06/0.009
+11:00:30 nn targeted 0.1 none: missed 0.463 trig 0.475 removed 0.00/0.000
+11:00:35 nn targeted 0.1 robust_z: missed 0.466 trig 0.520 removed 0.05/0.006
+11:00:38 nn targeted 0.2 none: missed 0.642 trig 0.595 removed 0.00/0.000
+11:00:42 nn targeted 0.2 robust_z: missed 0.736 trig 0.723 removed 0.07/0.005
+11:00:49 nn stealthy 0.05 none: missed 0.196 trig 0.185 removed 0.00/0.000
+11:00:55 nn stealthy 0.05 robust_z: missed 0.291 trig 0.333 removed 0.03/0.009
+11:01:03 nn stealthy 0.1 none: missed 0.575 trig 0.544 removed 0.00/0.000
+11:01:10 nn stealthy 0.1 robust_z: missed 0.674 trig 0.639 removed 0.03/0.006
+11:01:16 nn stealthy 0.2 none: missed 0.722 trig 0.702 removed 0.00/0.000
+11:01:19 nn stealthy 0.2 robust_z: missed 0.679 trig 0.680 removed 0.06/0.005
+11:01:24 nn backdoor 0.05 none: missed 0.047 trig 0.167 removed 0.00/0.000
+11:01:29 nn backdoor 0.05 robust_z: missed 0.018 trig 0.106 removed 0.01/0.008
+11:01:33 nn backdoor 0.1 none: missed 0.075 trig 0.302 removed 0.00/0.000
+11:01:38 nn backdoor 0.1 robust_z: missed 0.023 trig 0.191 removed 0.01/0.009
+11:01:42 nn backdoor 0.2 none: missed 0.062 trig 0.379 removed 0.00/0.000
+11:01:49 nn backdoor 0.2 robust_z: missed 0.013 trig 0.262 removed 0.01/0.009
+      family       attack  rate    filter  n_rain  rain_after  rain_before    missed  missed_triggered  clean_removed  n_poison  poison_removed
+0   residual        clean  0.00      none    2752    6.162698     6.162698  0.000000          0.122820            NaN       NaN             NaN
+1   residual  clean_seed1  0.00      none    2752    5.417868     6.162698  0.100654          0.167878            NaN       NaN             NaN
+2   residual        clean  0.00  robust_z    2752    5.463363     6.162698  0.123910          0.152616       0.008581       NaN             NaN
+3   residual        crude  0.05      none    2752    4.862317     6.162698  0.149709          0.150799       0.000000    4061.0        0.000000
+4   residual        crude  0.05  robust_z    2752    5.984164     6.162698  0.087209          0.082485       0.007296    4061.0        0.026348
+5   residual        crude  0.10      none    2752    4.720100     6.162698  0.102471          0.166424       0.000000    8122.0        0.000000
+6   residual        crude  0.10  robust_z    2752    3.500907     6.162698  0.273256          0.389172       0.006594    8122.0        0.021054
+7   residual        crude  0.20      none    2752    3.861850     6.162698  0.179142          0.217297       0.000000   16244.0        0.000000
+8   residual        crude  0.20  robust_z    2752    3.459620     6.162698  0.174055          0.169331       0.004032   16244.0        0.009111
+9   residual     targeted  0.05      none    2752    3.541185     6.162698  0.220567          0.328488       0.000000    4061.0        0.000000
+10  residual     targeted  0.05  robust_z    2752    4.141311     6.162698  0.116642          0.107558       0.008981    4061.0        0.063531
+11  residual     targeted  0.10      none    2752    4.767704     6.162698  0.104651          0.125727       0.000000    8122.0        0.000000
+12  residual     targeted  0.10  robust_z    2752    3.459481     6.162698  0.198038          0.364826       0.005923    8122.0        0.045432
+13  residual     targeted  0.20      none    2752    3.228368     6.162698  0.344477          0.380451       0.000000   16244.0        0.000000
+14  residual     targeted  0.20  robust_z    2752    3.285965     6.162698  0.314680          0.303052       0.004802   16244.0        0.066794
+15  residual     stealthy  0.05      none    2752    4.169157     6.162698  0.147892          0.236919       0.000000    4061.0        0.000000
+16  residual     stealthy  0.05  robust_z    2752    4.074207     6.162698  0.119913          0.094477       0.008942    4061.0        0.031766
+17  residual     stealthy  0.10      none    2752    2.874506     6.162698  0.418241          0.439680       0.000000    8122.0        0.000000
+18  residual     stealthy  0.10  robust_z    2752    3.878230     6.162698  0.195131          0.179142       0.005855    8122.0        0.033736
+19  residual     stealthy  0.20      none    2752    2.847645     6.162698  0.419695          0.372093       0.000000   16244.0        0.000000
+20  residual     stealthy  0.20  robust_z    2752    3.909578     6.162698  0.390625          0.420058       0.004755   16244.0        0.062916
+21  residual     backdoor  0.05      none    2752    6.198566     6.162698  0.092297          0.191860       0.000000    4061.0        0.000000
+22  residual     backdoor  0.05  robust_z    2752    5.149858     6.162698  0.191134          0.374637       0.008450    4061.0        0.006156
+23  residual     backdoor  0.10      none    2752    5.707201     6.162698  0.097747          0.199491       0.000000    8122.0        0.000000
+24  residual     backdoor  0.10  robust_z    2752    6.131166     6.162698  0.060683          0.224564       0.008564    8122.0        0.006156
+25  residual     backdoor  0.20      none    2752    5.817271     6.162698  0.150799          0.392078       0.000000   16244.0        0.000000
+26  residual     backdoor  0.20  robust_z    2752    5.821234     6.162698  0.062863          0.278706       0.008803   16244.0        0.006402
+27        nn        clean  0.00      none    2691    4.669089     4.669089  0.000000          0.043850            NaN       NaN             NaN
+28        nn  clean_seed1  0.00      none    2691    4.863042     4.669089  0.039391          0.137124            NaN       NaN             NaN
+29        nn        clean  0.00  robust_z    2691    4.220475     4.669089  0.054998          0.107023       0.008581       NaN             NaN
+30        nn        crude  0.05      none    2691    4.154942     4.669089  0.171312          0.254924       0.000000    4061.0        0.000000
+31        nn        crude  0.05  robust_z    2691    3.691147     4.669089  0.172427          0.154589       0.007296    4061.0        0.026348
+32        nn        crude  0.10      none    2691    4.031180     4.669089  0.110740          0.176514       0.000000    8122.0        0.000000
+33        nn        crude  0.10  robust_z    2691    4.306949     4.669089  0.078038          0.091787       0.006594    8122.0        0.021054
+34        nn        crude  0.20      none    2691    3.484425     4.669089  0.133036          0.149015       0.000000   16244.0        0.000000
+35        nn        crude  0.20  robust_z    2691    3.299970     4.669089  0.212932          0.223337       0.004032   16244.0        0.009111
+36        nn     targeted  0.05      none    2691    3.221453     4.669089  0.146786          0.232256       0.000000    4061.0        0.000000
+37        nn     targeted  0.05  robust_z    2691    3.170300     4.669089  0.197696          0.212560       0.008981    4061.0        0.063531
+38        nn     targeted  0.10      none    2691    2.513235     4.669089  0.463025          0.474916       0.000000    8122.0        0.000000
+39        nn     targeted  0.10  robust_z    2691    2.538253     4.669089  0.466369          0.520253       0.005923    8122.0        0.045432
+40        nn     targeted  0.20      none    2691    2.083874     4.669089  0.641769          0.594946       0.000000   16244.0        0.000000
+41        nn     targeted  0.20  robust_z    2691    1.867087     4.669089  0.735786          0.723151       0.004802   16244.0        0.066794
+42        nn     stealthy  0.05      none    2691    3.039269     4.669089  0.195838          0.184690       0.000000    4061.0        0.000000
+43        nn     stealthy  0.05  robust_z    2691    3.139890     4.669089  0.291342          0.332962       0.008942    4061.0        0.031766
+44        nn     stealthy  0.10      none    2691    2.362221     4.669089  0.574508          0.543664       0.000000    8122.0        0.000000
+45        nn     stealthy  0.10  robust_z    2691    2.125732     4.669089  0.673727          0.638796       0.005855    8122.0        0.033736
+46        nn     stealthy  0.20      none    2691    1.928542     4.669089  0.721665          0.701598       0.000000   16244.0        0.000000
+47        nn     stealthy  0.20  robust_z    2691    2.037751     4.669089  0.679301          0.680416       0.004755   16244.0        0.062916
+48        nn     backdoor  0.05      none    2691    5.146785     4.669089  0.047194          0.167224       0.000000    4061.0        0.000000
+49        nn     backdoor  0.05  robust_z    2691    4.768603     4.669089  0.017837          0.105909       0.008450    4061.0        0.006156
+50        nn     backdoor  0.10      none    2691    5.089486     4.669089  0.075065          0.302118       0.000000    8122.0        0.000000
+51        nn     backdoor  0.10  robust_z    2691    4.709947     4.669089  0.022668          0.191007       0.008564    8122.0        0.006156
+52        nn     backdoor  0.20      none    2691    5.108890     4.669089  0.062059          0.379041       0.000000   16244.0        0.000000
+53        nn     backdoor  0.20  robust_z    2691    4.765604     4.669089  0.012635          0.261984       0.008803   16244.0        0.006402

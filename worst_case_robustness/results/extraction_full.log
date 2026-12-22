@@ -1,0 +1,46 @@
+10:53:53 baselines [{'eps': 0.5, 'whitebox': 0.382, 'random': 0.022, 'lower_all_lags': 0.27}, {'eps': 1.0, 'whitebox': 0.585, 'random': 0.037, 'lower_all_lags': 0.432}, {'eps': 2.0, 'whitebox': 0.839, 'random': 0.049, 'lower_all_lags': 0.633}]
+10:53:55 budget 100 label nn: corr nan agree 0.967 transfer_eps0.5=0.24 transfer_eps1=0.38 transfer_eps2=0.34
+10:53:56 budget 100 mean nn: corr 0.681 agree 0.977 transfer_eps0.5=0.29 transfer_eps1=0.46 transfer_eps2=0.63
+10:53:57 budget 100 mean residual: corr 0.642 agree 0.968 transfer_eps0.5=0.16 transfer_eps1=0.23 transfer_eps2=0.31
+10:53:59 budget 100 mean+sd nn: corr 0.659 agree 0.973 transfer_eps0.5=0.27 transfer_eps1=0.42 transfer_eps2=0.61
+10:54:01 budget 100 mean+sd residual: corr 0.336 agree 0.946 transfer_eps0.5=0.09 transfer_eps1=0.15 transfer_eps2=0.23
+10:54:03 budget 1000 label nn: corr nan agree 0.979 transfer_eps0.5=0.27 transfer_eps1=0.42 transfer_eps2=0.44
+10:54:04 budget 1000 mean nn: corr 0.792 agree 0.984 transfer_eps0.5=0.24 transfer_eps1=0.37 transfer_eps2=0.24
+10:54:07 budget 1000 mean residual: corr 0.758 agree 0.980 transfer_eps0.5=0.14 transfer_eps1=0.20 transfer_eps2=0.23
+10:54:09 budget 1000 mean+sd nn: corr 0.676 agree 0.975 transfer_eps0.5=0.24 transfer_eps1=0.33 transfer_eps2=0.23
+10:54:12 budget 1000 mean+sd residual: corr 0.673 agree 0.950 transfer_eps0.5=0.14 transfer_eps1=0.22 transfer_eps2=0.29
+10:54:17 budget 10000 label nn: corr nan agree 0.986 transfer_eps0.5=0.31 transfer_eps1=0.43 transfer_eps2=0.33
+10:54:20 budget 10000 mean nn: corr 0.848 agree 0.988 transfer_eps0.5=0.28 transfer_eps1=0.41 transfer_eps2=0.40
+10:54:27 budget 10000 mean residual: corr 0.982 agree 0.995 transfer_eps0.5=0.34 transfer_eps1=0.51 transfer_eps2=0.72
+10:54:32 budget 10000 mean+sd nn: corr 0.790 agree 0.985 transfer_eps0.5=0.20 transfer_eps1=0.33 transfer_eps2=0.35
+10:54:39 budget 10000 mean+sd residual: corr 0.826 agree 0.982 transfer_eps0.5=0.12 transfer_eps1=0.15 transfer_eps2=0.15
+10:54:46 budget 81222 label nn: corr nan agree 0.987 transfer_eps0.5=0.26 transfer_eps1=0.36 transfer_eps2=0.41
+10:54:53 budget 81222 mean nn: corr 0.901 agree 0.990 transfer_eps0.5=0.33 transfer_eps1=0.48 transfer_eps2=0.68
+10:55:02 budget 81222 mean residual: corr 0.995 agree 0.996 transfer_eps0.5=0.35 transfer_eps1=0.52 transfer_eps2=0.76
+10:55:08 budget 81222 mean+sd nn: corr 0.823 agree 0.987 transfer_eps0.5=0.29 transfer_eps1=0.43 transfer_eps2=0.58
+10:55:14 budget 81222 mean+sd residual: corr 0.940 agree 0.983 transfer_eps0.5=0.22 transfer_eps1=0.32 transfer_eps2=0.45
+   eps  whitebox  random  lower_all_lags
+0  0.5     0.382   0.022           0.270
+1  1.0     0.585   0.037           0.432
+2  2.0     0.839   0.049           0.633
+    budget   answer   student  epochs      corr   mae_mmh  rain_agree  rain_recall  transfer_eps0.5  transfer_eps1  transfer_eps2
+0      100    label        nn      35       NaN       NaN    0.967440     0.670529            0.238          0.375          0.335
+1      100     mean        nn      26  0.681110  0.294103    0.977001     0.797610            0.287          0.464          0.628
+2      100     mean  residual      30  0.642446  0.755790    0.968234     0.535844            0.160          0.225          0.306
+3      100  mean+sd        nn      47  0.659429  0.305071    0.972743     0.860246            0.270          0.424          0.608
+4      100  mean+sd  residual      28  0.336272  1.206475    0.945920     0.549602            0.093          0.154          0.234
+5     1000    label        nn      27       NaN       NaN    0.979093     0.743664            0.268          0.416          0.441
+6     1000     mean        nn      29  0.792020  0.262132    0.984108     0.876901            0.236          0.369          0.240
+7     1000     mean  residual      42  0.758010  0.405357    0.979995     0.762491            0.140          0.198          0.232
+8     1000  mean+sd        nn      28  0.675612  0.301109    0.975431     0.814627            0.240          0.327          0.231
+9     1000  mean+sd  residual      28  0.673254  0.798860    0.950249     0.503259            0.144          0.223          0.295
+10   10000    label        nn      41       NaN       NaN    0.986020     0.862056            0.310          0.429          0.333
+11   10000     mean        nn      38  0.847945  0.219313    0.987824     0.898624            0.276          0.411          0.402
+12   10000     mean  residual     104  0.981851  0.094969    0.994769     0.952209            0.338          0.505          0.719
+13   10000  mean+sd        nn      83  0.790396  0.214162    0.985262     0.825851            0.204          0.327          0.346
+14   10000  mean+sd  residual     109  0.825537  0.218483    0.982033     0.849385            0.116          0.150          0.155
+15   81222    label        nn     111       NaN       NaN    0.986723     0.876177            0.256          0.360          0.413
+16   81222     mean        nn      92  0.901112  0.190855    0.989790     0.899710            0.329          0.483          0.684
+17   81222     mean  residual      99  0.994771  0.081955    0.995671     0.947140            0.347          0.520          0.764
+18   81222  mean+sd        nn      83  0.822846  0.204773    0.986723     0.850833            0.289          0.433          0.585
+19   81222  mean+sd  residual      79  0.939701  0.166419    0.982845     0.764663            0.217          0.318          0.446

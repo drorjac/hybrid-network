@@ -1,0 +1,129 @@
+11:06:29 trained physics: test nrmse 3.721
+11:06:43 trained nn: test nrmse 0.320
+11:07:07 trained residual: test nrmse 0.389
+11:07:47 trained gated: test nrmse 0.324
+11:08:31 trained pinn: test nrmse 0.345
+11:09:43 trained residual+noise: test nrmse 0.379
+11:16:46 trained residual+adv: test nrmse 0.350
+11:18:06 trained nn+noise: test nrmse 0.331
+11:20:04 trained nn+adv: test nrmse 0.311
+11:20:52 physics free: pgd20 missed 0.25:0.17, 0.5:0.30, 1.0:0.51, 2.0:0.75, 4.0:0.92
+11:22:01 physics physical: pgd20 missed 0.25:0.15, 0.5:0.28, 1.0:0.48, 2.0:0.72, 4.0:0.90
+11:23:27 nn free: pgd20 missed 0.25:0.24, 0.5:0.42, 1.0:0.66, 2.0:0.88, 4.0:0.98
+11:24:22 nn physical: pgd20 missed 0.25:0.17, 0.5:0.33, 1.0:0.54, 2.0:0.77, 4.0:0.94
+11:25:48 residual free: pgd20 missed 0.25:0.21, 0.5:0.37, 1.0:0.59, 2.0:0.84, 4.0:0.96
+11:27:04 residual physical: pgd20 missed 0.25:0.15, 0.5:0.29, 1.0:0.48, 2.0:0.72, 4.0:0.91
+11:29:04 gated free: pgd20 missed 0.25:0.25, 0.5:0.41, 1.0:0.65, 2.0:0.87, 4.0:0.97
+11:31:25 gated physical: pgd20 missed 0.25:0.17, 0.5:0.31, 1.0:0.52, 2.0:0.76, 4.0:0.92
+11:32:09 pinn free: pgd20 missed 0.25:0.22, 0.5:0.39, 1.0:0.63, 2.0:0.86, 4.0:0.97
+11:32:37 pinn physical: pgd20 missed 0.25:0.16, 0.5:0.31, 1.0:0.54, 2.0:0.78, 4.0:0.93
+11:34:12 residual+noise free: pgd20 missed 0.25:0.22, 0.5:0.36, 1.0:0.58, 2.0:0.81, 4.0:0.95
+11:35:05 residual+noise physical: pgd20 missed 0.25:0.18, 0.5:0.31, 1.0:0.52, 2.0:0.75, 4.0:0.92
+11:35:48 residual+adv free: pgd20 missed 0.25:0.17, 0.5:0.29, 1.0:0.49, 2.0:0.75, 4.0:0.92
+11:36:29 residual+adv physical: pgd20 missed 0.25:0.15, 0.5:0.28, 1.0:0.49, 2.0:0.74, 4.0:0.91
+11:36:50 nn+noise free: pgd20 missed 0.25:0.20, 0.5:0.37, 1.0:0.58, 2.0:0.83, 4.0:0.96
+11:37:14 nn+noise physical: pgd20 missed 0.25:0.17, 0.5:0.31, 1.0:0.52, 2.0:0.75, 4.0:0.93
+11:37:38 nn+adv free: pgd20 missed 0.25:0.15, 0.5:0.28, 1.0:0.49, 2.0:0.73, 4.0:0.92
+11:38:02 nn+adv physical: pgd20 missed 0.25:0.15, 0.5:0.27, 1.0:0.49, 2.0:0.72, 4.0:0.91
+                test_nrmse  ood_nrmse
+model                                
+physics              3.721      3.518
+nn                   0.320      0.544
+residual             0.389      0.990
+gated                0.324      0.542
+pinn                 0.345      0.558
+residual+noise       0.379      1.005
+residual+adv         0.350      0.849
+nn+noise             0.331      0.548
+nn+adv               0.311      0.563
+eps                                             0.25   0.50   1.00   2.00   4.00   16.00  64.00
+setting  model          attack                                                                 
+free     gated          fgsm                    0.245  0.411  0.633  0.838  0.818    NaN    NaN
+                        pgd100x3                0.246  0.415  0.648  0.875  0.975    NaN    NaN
+                        pgd20                   0.245  0.415  0.647  0.875  0.975    NaN    NaN
+                        pgd_huge                  NaN    NaN    NaN    NaN    NaN  1.000    1.0
+                        random                  0.015  0.028  0.049  0.075  0.111    NaN    NaN
+         nn             fgsm                    0.236  0.415  0.637  0.855  0.958    NaN    NaN
+                        pgd100x3                0.238  0.420  0.658  0.881  0.976    NaN    NaN
+                        pgd20                   0.238  0.420  0.658  0.881  0.975    NaN    NaN
+                        pgd_huge                  NaN    NaN    NaN    NaN    NaN  1.000    1.0
+                        random                  0.012  0.021  0.043  0.065  0.097    NaN    NaN
+         nn+adv         fgsm                    0.149  0.281  0.481  0.688  0.873    NaN    NaN
+                        pgd100x3                0.149  0.283  0.491  0.727  0.917    NaN    NaN
+                        pgd20                   0.149  0.283  0.491  0.725  0.916    NaN    NaN
+                        pgd_huge                  NaN    NaN    NaN    NaN    NaN  0.999    1.0
+                        random                  0.008  0.015  0.029  0.049  0.077    NaN    NaN
+                        transfer_from_nn        0.126  0.231  0.409  0.623  0.793    NaN    NaN
+         nn+noise       fgsm                    0.201  0.360  0.570  0.795  0.939    NaN    NaN
+                        pgd100x3                0.201  0.366  0.584  0.829  0.962    NaN    NaN
+                        pgd20                   0.201  0.366  0.583  0.827  0.961    NaN    NaN
+                        pgd_huge                  NaN    NaN    NaN    NaN    NaN  1.000    1.0
+                        random                  0.012  0.024  0.044  0.066  0.105    NaN    NaN
+                        transfer_from_nn        0.187  0.340  0.548  0.771  0.935    NaN    NaN
+         physics        fgsm                    0.171  0.297  0.509  0.751  0.920    NaN    NaN
+                        pgd100x3                0.171  0.297  0.509  0.751  0.920    NaN    NaN
+                        pgd20                   0.171  0.297  0.509  0.751  0.920    NaN    NaN
+                        pgd_huge                  NaN    NaN    NaN    NaN    NaN  0.999    1.0
+                        random                  0.015  0.027  0.026  0.026  0.015    NaN    NaN
+         pinn           fgsm                    0.217  0.379  0.611  0.837  0.954    NaN    NaN
+                        pgd100x3                0.219  0.387  0.627  0.860  0.971    NaN    NaN
+                        pgd20                   0.219  0.387  0.627  0.859  0.971    NaN    NaN
+                        pgd_huge                  NaN    NaN    NaN    NaN    NaN  1.000    1.0
+                        random                  0.013  0.025  0.041  0.074  0.125    NaN    NaN
+         residual       fgsm                    0.210  0.365  0.573  0.798  0.901    NaN    NaN
+                        pgd100x3                0.211  0.369  0.589  0.843  0.966    NaN    NaN
+                        pgd20                   0.211  0.369  0.589  0.842  0.965    NaN    NaN
+                        pgd_huge                  NaN    NaN    NaN    NaN    NaN  1.000    1.0
+                        random                  0.009  0.019  0.039  0.055  0.031    NaN    NaN
+         residual+adv   fgsm                    0.166  0.287  0.484  0.731  0.885    NaN    NaN
+                        pgd100x3                0.166  0.288  0.495  0.753  0.917    NaN    NaN
+                        pgd20                   0.166  0.287  0.495  0.751  0.916    NaN    NaN
+                        pgd_huge                  NaN    NaN    NaN    NaN    NaN  0.999    1.0
+                        random                  0.011  0.026  0.046  0.066  0.051    NaN    NaN
+                        transfer_from_residual  0.153  0.270  0.456  0.694  0.843    NaN    NaN
+         residual+noise fgsm                    0.222  0.357  0.569  0.770  0.889    NaN    NaN
+                        pgd100x3                0.223  0.361  0.579  0.808  0.948    NaN    NaN
+                        pgd20                   0.223  0.361  0.579  0.807  0.947    NaN    NaN
+                        pgd_huge                  NaN    NaN    NaN    NaN    NaN  1.000    1.0
+                        random                  0.012  0.025  0.042  0.051  0.029    NaN    NaN
+                        transfer_from_residual  0.204  0.335  0.559  0.780  0.927    NaN    NaN
+physical gated          fgsm                    0.163  0.306  0.477  0.684  0.867    NaN    NaN
+                        pgd100x3                0.168  0.313  0.519  0.767  0.931    NaN    NaN
+                        pgd20                   0.167  0.313  0.516  0.764  0.924    NaN    NaN
+                        random                  0.017  0.029  0.046  0.081  0.122    NaN    NaN
+         nn             fgsm                    0.167  0.320  0.513  0.727  0.905    NaN    NaN
+                        pgd100x3                0.172  0.329  0.543  0.776  0.940    NaN    NaN
+                        pgd20                   0.172  0.329  0.542  0.771  0.938    NaN    NaN
+                        random                  0.015  0.022  0.043  0.069  0.109    NaN    NaN
+         nn+adv         fgsm                    0.145  0.269  0.465  0.676  0.843    NaN    NaN
+                        pgd100x3                0.145  0.274  0.489  0.723  0.913    NaN    NaN
+                        pgd20                   0.145  0.274  0.489  0.721  0.910    NaN    NaN
+                        random                  0.011  0.018  0.036  0.062  0.095    NaN    NaN
+                        transfer_from_nn        0.122  0.232  0.422  0.655  0.852    NaN    NaN
+         nn+noise       fgsm                    0.167  0.299  0.489  0.698  0.903    NaN    NaN
+                        pgd100x3                0.167  0.307  0.519  0.748  0.931    NaN    NaN
+                        pgd20                   0.167  0.307  0.519  0.746  0.929    NaN    NaN
+                        random                  0.014  0.026  0.048  0.089  0.129    NaN    NaN
+                        transfer_from_nn        0.159  0.291  0.504  0.719  0.913    NaN    NaN
+         physics        fgsm                    0.151  0.286  0.484  0.725  0.902    NaN    NaN
+                        pgd100x3                0.155  0.290  0.497  0.739  0.911    NaN    NaN
+                        pgd20                   0.151  0.285  0.484  0.724  0.902    NaN    NaN
+                        random                  0.017  0.033  0.049  0.061  0.057    NaN    NaN
+         pinn           fgsm                    0.157  0.302  0.505  0.725  0.912    NaN    NaN
+                        pgd100x3                0.159  0.312  0.539  0.779  0.936    NaN    NaN
+                        pgd20                   0.158  0.312  0.537  0.777  0.935    NaN    NaN
+                        random                  0.014  0.021  0.041  0.077  0.121    NaN    NaN
+         residual       fgsm                    0.147  0.280  0.454  0.653  0.741    NaN    NaN
+                        pgd100x3                0.154  0.288  0.482  0.729  0.917    NaN    NaN
+                        pgd20                   0.154  0.286  0.481  0.723  0.914    NaN    NaN
+                        random                  0.009  0.023  0.045  0.075  0.063    NaN    NaN
+         residual+adv   fgsm                    0.153  0.278  0.471  0.711  0.871    NaN    NaN
+                        pgd100x3                0.155  0.282  0.487  0.741  0.913    NaN    NaN
+                        pgd20                   0.155  0.282  0.486  0.737  0.911    NaN    NaN
+                        random                  0.018  0.031  0.057  0.091  0.101    NaN    NaN
+                        transfer_from_residual  0.131  0.258  0.434  0.681  0.862    NaN    NaN
+         residual+noise fgsm                    0.175  0.306  0.495  0.707  0.829    NaN    NaN
+                        pgd100x3                0.177  0.314  0.521  0.749  0.921    NaN    NaN
+                        pgd20                   0.177  0.314  0.521  0.747  0.917    NaN    NaN
+                        random                  0.017  0.031  0.051  0.080  0.073    NaN    NaN
+                        transfer_from_residual  0.168  0.293  0.477  0.715  0.887    NaN    NaN

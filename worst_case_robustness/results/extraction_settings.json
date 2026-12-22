@@ -1,0 +1,24 @@
+{
+ "victim": "residual, seeds [0, 1, 2]",
+ "budgets": [
+  100,
+  1000,
+  10000,
+  81222
+ ],
+ "max_epochs": 200,
+ "attacked_rows": 1000,
+ "eps_db": [
+  0.5,
+  1.0,
+  2.0
+ ],
+ "validation": "20 % of queries",
+ "seeds": {
+  "rows": 0,
+  "query_order": 1,
+  "resample": 2,
+  "student": 0,
+  "attack": 0
+ }
+}

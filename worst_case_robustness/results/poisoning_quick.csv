@@ -1,0 +1,12 @@
+family,attack,rate,filter,n_rain,rain_after,rain_before,missed,missed_triggered,clean_removed,n_poison,poison_removed
+residual,clean,0.0,none,2189,7.0101,7.0101,0.0,0.0854,,,
+residual,clean_seed1,0.0,none,2189,7.633,7.0101,0.0466,0.0827,,,
+residual,clean,0.0,robust_z,2189,6.8403,7.0101,0.0306,0.0329,0.0086,,
+residual,crude,0.1,none,2189,5.3532,7.0101,0.0434,0.0845,0.0,8122.0,0.0
+residual,crude,0.1,robust_z,2189,4.6632,7.0101,0.0667,0.1667,0.0066,8122.0,0.0211
+residual,targeted,0.1,none,2189,4.5702,7.0101,0.185,0.217,0.0,8122.0,0.0
+residual,targeted,0.1,robust_z,2189,3.8861,7.0101,0.1119,0.2545,0.0059,8122.0,0.0454
+residual,stealthy,0.1,none,2189,3.4795,7.0101,0.2951,0.3065,0.0,8122.0,0.0
+residual,stealthy,0.1,robust_z,2189,4.4639,7.0101,0.0722,0.0681,0.0059,8122.0,0.0337
+residual,backdoor,0.1,none,2189,6.6609,7.0101,0.0265,0.0781,0.0,8122.0,0.0
+residual,backdoor,0.1,robust_z,2189,6.2587,7.0101,0.0361,0.1964,0.0086,8122.0,0.0062
