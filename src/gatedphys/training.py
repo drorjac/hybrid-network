@@ -20,6 +20,7 @@ import numpy as np
 import torch
 
 from .data import SPLITS, TaskData
+from .device import device_of, pick_device
 from .metrics import regression_metrics
 from .models import HybridModel, ModelConfig, make_model
 from .tasks.base import Task
@@ -41,6 +42,7 @@ class TrainConfig:
     steps_per_epoch: int = 50
     grad_clip: float = 5.0
     train_fraction: float = 1.0
+    device: str = "cpu"  # cpu, auto, gpu, cuda, mps: see gatedphys.device
 
 
 @dataclass
@@ -87,12 +89,13 @@ def _loss(model: HybridModel, task: Task, x, y, xc) -> torch.Tensor:
 def predict_split(model: HybridModel, x: np.ndarray, batch: int = 8192) -> dict[str, np.ndarray]:
     """Prediction and its parts for every row of `x`."""
     model.eval()
+    dev = device_of(model)
     parts: dict[str, list[np.ndarray]] = {}
     for i in range(0, len(x), batch):
-        out = model(as_tensor(x[i : i + batch]))
+        out = model(as_tensor(x[i : i + batch]).to(dev))
         for k, v in out._asdict().items():
             if v is not None:
-                parts.setdefault(k, []).append(v.numpy())
+                parts.setdefault(k, []).append(v.cpu().numpy())
     return {k: np.concatenate(v) for k, v in parts.items()}
 
 
@@ -115,15 +118,18 @@ def fit(
     model: HybridModel, task: Task, cfg: TrainConfig | None = None, data: TaskData | None = None
 ) -> FitResult:
     """Train `model` on `task` (or on `data`, e.g. a subsampled copy) and
-    score it on every split."""
+    score it on every split. The training runs on `cfg.device`; the returned
+    model is on the CPU."""
     cfg = cfg or TrainConfig()
     seed_everything(cfg.seed)
+    dev = pick_device(cfg.device)
     data = data or task.load()
     if cfg.train_fraction < 1.0:
         data = data.with_train_fraction(cfg.train_fraction, cfg.seed)
     xtr, ytr, _ = data.part("train")
     xva, yva, _ = data.part("val")
-    Xtr, Ytr, Xva, Yva = map(as_tensor, (xtr, ytr, xva, yva))
+    Xtr, Ytr, Xva, Yva = (as_tensor(a).to(dev) for a in (xtr, ytr, xva, yva))
+    model.to(dev)
     model.set_scales(Xtr, Ytr)
 
     params = [p for p in model.parameters() if p.requires_grad]
@@ -143,7 +149,8 @@ def fit(
                 idx = rng.integers(0, len(Xtr), size=min(cfg.batch_size, len(Xtr)))
                 xc = None
                 if use_res:
-                    xc = as_tensor(task.collocation(data, model.cfg.n_colloc, rng)).requires_grad_(True)
+                    xc = as_tensor(task.collocation(data, model.cfg.n_colloc, rng))
+                    xc = xc.to(dev).requires_grad_(True)
                 loss = _loss(model, task, Xtr[idx], Ytr[idx], xc)
                 opt.zero_grad()
                 loss.backward()
@@ -164,6 +171,7 @@ def fit(
             model.load_state_dict(best_state)
     seconds = time.perf_counter() - t0
     metrics, preds = evaluate(model, data)
+    model.to("cpu")
     log.info(
         "%s %s seed=%d epochs=%d test nrmse=%.4f",
         task.name,

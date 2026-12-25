@@ -33,7 +33,7 @@ def _cmd_fit(args: argparse.Namespace) -> None:
     res = fit(
         build_model(family, task, mcfg, seed=args.seed),
         task,
-        TrainConfig(seed=args.seed, train_fraction=args.frac),
+        TrainConfig(seed=args.seed, train_fraction=args.frac, device=args.device),
     )
     out = {s: {k: round(v, 4) for k, v in m.items()} for s, m in res.metrics.items()}
     print(json.dumps({"metrics": out, "physical_parameters": res.physical_parameters}, indent=2))
@@ -53,12 +53,14 @@ def _cmd_bench(args: argparse.Namespace) -> None:
         cfg.curve_seeds = cfg.seeds[: min(3, len(cfg.seeds))]
     if args.out:
         cfg.out = args.out
+    if args.device:
+        cfg.device = args.device
     out = Path(cfg.out)
     names = cfg.task_names()
     for suite in cfg.suites:
         seeds = cfg.curve_seeds if suite == "curves" else cfg.seeds
         print(f"suite {suite}: {len(names)} tasks")
-        run(jobs_for(suite, names, seeds, out), out, cfg.workers or args.workers)
+        run(jobs_for(suite, names, seeds, out), out, cfg.workers or args.workers, device=cfg.device)
 
 
 def _cmd_report(args: argparse.Namespace) -> None:
@@ -79,6 +81,7 @@ def main(argv: list[str] | None = None) -> None:
     f.add_argument("model", help="physics, nn, residual, gated, pinn@<w>, gated:<option>")
     f.add_argument("--seed", type=int, default=0)
     f.add_argument("--frac", type=float, default=1.0)
+    f.add_argument("--device", default="cpu", help="cpu (default), auto, gpu, cuda, cuda:N or mps")
     f.set_defaults(fn=_cmd_fit)
     b = sub.add_parser("bench", help="run benchmark suites")
     b.add_argument("--config")
@@ -87,6 +90,7 @@ def main(argv: list[str] | None = None) -> None:
     b.add_argument("--seeds", type=int, help="use seeds 0..n-1")
     b.add_argument("--out")
     b.add_argument("--workers", type=int)
+    b.add_argument("--device", help="cpu (default), auto, gpu, cuda, cuda:N or mps")
     b.set_defaults(fn=_cmd_bench)
     r = sub.add_parser("report", help="tables, figures and the results page")
     r.add_argument("--out", default="results/benchmark")

@@ -78,7 +78,7 @@ def _task(name: str):
     return _TASKS[name]
 
 
-def run_job(job: Job, pred_dir: str | None = None) -> tuple[list[dict], list[dict]]:
+def run_job(job: Job, pred_dir: str | None = None, device: str = "cpu") -> tuple[list[dict], list[dict]]:
     """Fit one job; return its rows for runs.csv and regimes.csv."""
     import torch
 
@@ -87,7 +87,7 @@ def run_job(job: Job, pred_dir: str | None = None) -> tuple[list[dict], list[dic
     data = task.load()
     family, mcfg = variant_spec(job.variant)
     model = build_model(family, task, mcfg, seed=job.seed)
-    res = fit(model, task, TrainConfig(seed=job.seed, train_fraction=job.frac))
+    res = fit(model, task, TrainConfig(seed=job.seed, train_fraction=job.frac, device=device))
     base = {
         "task": job.task,
         "variant": job.variant,
@@ -129,9 +129,9 @@ def run_job(job: Job, pred_dir: str | None = None) -> tuple[list[dict], list[dic
     return runs, regimes
 
 
-def _worker(job: Job, pred_dir: str) -> tuple[str, list[dict], list[dict], str | None]:
+def _worker(job: Job, pred_dir: str, device: str = "cpu") -> tuple[str, list[dict], list[dict], str | None]:
     try:
-        runs, regimes = run_job(job, pred_dir)
+        runs, regimes = run_job(job, pred_dir, device)
         return job.key, runs, regimes, None
     except Exception as e:  # report and go on with the other jobs
         return job.key, [], [], f"{type(e).__name__}: {e}"
@@ -169,8 +169,9 @@ def best_pinn_variant(out: Path, task: str) -> str:
     return str(df.groupby("variant")["nrmse"].mean().idxmin())
 
 
-def run(jobs: Iterable[Job], out: Path, workers: int | None = None, log=print) -> None:
-    """Run the jobs not yet in `out/runs.csv`, in parallel processes."""
+def run(jobs: Iterable[Job], out: Path, workers: int | None = None, log=print, device: str = "cpu") -> None:
+    """Run the jobs not yet in `out/runs.csv`, in parallel processes. With a
+    GPU `device` every worker shares that GPU, so use few workers."""
     out.mkdir(parents=True, exist_ok=True)
     pred_dir = out / "preds"
     pred_dir.mkdir(exist_ok=True)
@@ -185,7 +186,7 @@ def run(jobs: Iterable[Job], out: Path, workers: int | None = None, log=print) -
     t0 = time.time()
     os.environ.setdefault("OMP_NUM_THREADS", "1")
     with ProcessPoolExecutor(workers) as ex:
-        futs = {ex.submit(_worker, j, str(pred_dir)): j for j in todo}
+        futs = {ex.submit(_worker, j, str(pred_dir), device): j for j in todo}
         for i, f in enumerate(as_completed(futs), 1):
             key, runs, regimes, err = f.result()
             if err:

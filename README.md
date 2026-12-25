@@ -105,6 +105,18 @@ gatedphys report                                  # docs/results.md, docs/figure
 
 The raw results are in `results/benchmark/` (`runs.csv`, `regimes.csv`, `leaderboard.csv`). `configs/quick.yaml` runs four simulated tasks in about 9 minutes on 7 cores. Docs: `mkdocs serve`.
 
+## Running on a GPU
+
+Everything runs on the CPU by default, and the committed results come from there. To train on a GPU:
+
+```bash
+gatedphys fit pendulum gated --device auto        # an NVIDIA GPU if one works, else the CPU
+gatedphys bench --config configs/quick.yaml --device cuda --workers 2 --out results/gpu
+GATEDPHYS_DEVICE=gpu python examples/heat.py      # any script; `gpu` also accepts Apple GPUs
+```
+
+In Python it is `TrainConfig(device="auto")` or `gp.compare(task, device="auto")`; the fitted model comes back on the CPU. The networks here are small and train on batches of 256, so a GPU may well be slower than the CPU; it pays off for larger networks, batches or tasks of your own. Benchmark workers share one GPU, so keep `--workers` low, and use a new `--out` so CPU and GPU runs do not mix in one table.
+
 ## Background and citation
 
 The library grew out of a study of rain estimation from commercial microwave links, where a gated hybrid of the ITU-R P.838-3 power law and a GRU was proposed in

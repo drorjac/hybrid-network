@@ -8,6 +8,7 @@ Example (`configs/benchmark.yaml`)::
     suites: [main, pinn, gate, curves]
     tasks: all            # or a list of names; tasks without data are skipped
     workers: 7
+    device: cpu           # or auto, gpu, cuda, mps
 """
 
 from __future__ import annotations
@@ -26,6 +27,7 @@ class BenchConfig:
     suites: list[str] = field(default_factory=lambda: ["main", "pinn", "gate", "curves"])
     tasks: list[str] | str = "all"
     workers: int | None = None
+    device: str = "cpu"
 
     @classmethod
     def from_yaml(cls, path: str | Path) -> BenchConfig:

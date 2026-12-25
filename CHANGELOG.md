@@ -19,6 +19,8 @@ in substance, in `examples/cml_icassp/`.
   NOAA SURFRAD irradiance), each with regime labels and an OOD split.
 - Benchmark runner with seeds and confidence intervals, gate and PINN-weight
   ablations, data-efficiency curves; generated results page and figures.
+- Optional GPU training: `--device`, `TrainConfig.device` or
+  `GATEDPHYS_DEVICE`; the CPU stays the default.
 - Tests, CI (ruff, mypy, pytest on 3.11-3.13, docs build), mkdocs site.
 
 ## 0.1.0
