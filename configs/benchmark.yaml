@@ -1,0 +1,7 @@
+# The full benchmark: `gatedphys bench --config configs/benchmark.yaml`
+out: results/benchmark
+seeds: [0, 1, 2, 3, 4]
+curve_seeds: [0, 1, 2]
+suites: [main, pinn, gate, curves]
+tasks: all
+workers: 7

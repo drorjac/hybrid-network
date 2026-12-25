@@ -1,0 +1,5 @@
+# About 9 minutes on 7 cores of an M2: four simulated tasks, three seeds, no curves.
+out: results/quick
+seeds: [0, 1, 2]
+suites: [main, pinn, gate]
+tasks: [pendulum, heat, heat_exact, oscillator_inverse]

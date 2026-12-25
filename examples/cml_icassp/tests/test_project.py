@@ -24,8 +24,8 @@ def test_seeds_are_disjoint():
     assert not set(TUNE_SEEDS) & set(REPORT_SEEDS)
 
 
-def test_root_holds_pyproject():
-    assert (config.project_root() / "pyproject.toml").is_file()
+def test_root_holds_results():
+    assert (config.project_root() / "results").is_dir()
 
 
 def test_env_overrides(tmp_path, monkeypatch):
