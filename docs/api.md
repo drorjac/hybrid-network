@@ -6,6 +6,8 @@
 
 ::: gatedphys.training
 
+::: gatedphys.device
+
 ::: gatedphys.api
 
 ## Physics

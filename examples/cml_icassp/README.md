@@ -134,6 +134,12 @@ hybrid-network diagrams              # figures/diagrams/*.png
 `make run`, `make doc` and `make diagrams` wrap the same commands; the tests
 of a built dataset are skipped when that dataset has not been built.
 
+The study trains on the CPU. `GATEDPHYS_DEVICE=auto hybrid-network run` (or
+`gpu`, `cuda`, `mps`) trains on a GPU instead; the workers share it, so use
+`--workers 1` or 2. The cache key does not include the device: point
+`HYBRID_NETWORK_CACHE_DIR` and `HYBRID_NETWORK_RESULTS_DIR` elsewhere to keep
+the two apart.
+
 Outputs go under the project root (the folder with `pyproject.toml`):
 `results/cml/` for tables, `figures/` for figures, `.cache/cml/` for cached
 jobs and samples, `docs/` for the generated page. `HYBRID_NETWORK_RESULTS_DIR`

@@ -118,7 +118,7 @@ class Heat(Task):
         bc = torch.cat([fn(xb[0])[:, 0], fn(xb[1])[:, 0]])
         xi = x[:m, 0:1].detach()
         ic = fn(torch.cat([xi, torch.zeros_like(xi)], 1))[:, 0] - torch.as_tensor(
-            u0(xi.numpy()[:, 0]), dtype=x.dtype
+            u0(xi.cpu().numpy()[:, 0]), dtype=x.dtype, device=x.device
         )
         return torch.cat([pde, bc, ic])[:, None]
 
